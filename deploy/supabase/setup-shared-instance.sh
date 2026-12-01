@@ -92,7 +92,7 @@ setenv STUDIO_DEFAULT_PROJECT "Shared Clients"
 chmod 600 .env
 
 # ---- Đổi tên project + container để không đụng bộ Supabase đang chạy -------------
-services='studio|kong|auth|rest|realtime|storage|imgproxy|meta|edge-functions|functions|analytics|db|vector|pooler'
+services='studio|kong|envoy|auth|rest|realtime|storage|imgproxy|meta|edge-functions|functions|analytics|db|vector|pooler'
 sed -i -E "s/^name: supabase\s*$/name: $NAME/" docker-compose.yml
 grep -q "^name: $NAME" docker-compose.yml || sed -i "1i name: $NAME" docker-compose.yml
 for f in docker-compose.yml volumes/logs/vector.yml volumes/api/kong.yml; do
