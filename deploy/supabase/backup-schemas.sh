@@ -15,6 +15,9 @@ SUPABASE_ENV="${SUPABASE_ENV:-/opt/supabase-shared/.env}"   # .env của bộ Su
 DB_CONTAINER="${DB_CONTAINER:-sbshared-db}"                  # xem bằng: docker ps --format '{{.Names}}'
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/supabase}"
 KEEP="${KEEP:-4}"
+# Chỉ backup một số khách (cách nhau bởi dấu cách), vd SCHEMAS="miratylia".
+# Khi đặt SCHEMAS: file nằm thẳng trong BACKUP_DIR (không tạo thư mục con) và không xuất danh sách user của khách khác.
+SCHEMAS="${SCHEMAS:-}"
 STAMP="$(date +%Y-%m-%d_%H%M)"
 
 [[ -f "$SUPABASE_ENV" ]] || { echo "Không thấy $SUPABASE_ENV — đặt biến SUPABASE_ENV=<đường dẫn .env của Supabase>"; exit 1; }
@@ -30,16 +33,28 @@ mkdir -p "$BACKUP_DIR"
 umask 077
 
 schemas="$(psql_admin -c "select n.nspname from pg_namespace n join pg_roles r on r.oid = n.nspowner and r.rolname = n.nspname where n.nspname not in ('pgbouncer') order by 1")"
+if [[ -n "$SCHEMAS" ]]; then
+  for want in $SCHEMAS; do
+    grep -qx "$want" <<< "$schemas" || { echo "[$STAMP] LỖI: không có khách (schema) tên \"$want\""; exit 1; }
+  done
+  schemas="$SCHEMAS"
+fi
 [[ -n "$schemas" ]] || { echo "[$STAMP] Không có schema khách nào."; exit 0; }
 
 for s in $schemas; do
-  mkdir -p "$BACKUP_DIR/$s"
+  dir="$BACKUP_DIR/$s"
+  [[ -n "$SCHEMAS" ]] && dir="$BACKUP_DIR"
+  mkdir -p "$dir"
+  out="$dir/${s}_$STAMP.dump"
   docker exec -e PGPASSWORD="$PGPASSWORD" "$DB_CONTAINER" \
-    pg_dump -h 127.0.0.1 -U supabase_admin -d postgres --schema="$s" --format=custom \
-    > "$BACKUP_DIR/$s/${s}_$STAMP.dump"
-  ls -1t "$BACKUP_DIR/$s"/*.dump | tail -n +$((KEEP + 1)) | xargs -r rm -f
-  echo "[$STAMP] $s: $(du -h "$BACKUP_DIR/$s/${s}_$STAMP.dump" | cut -f1)"
+    pg_dump -h 127.0.0.1 -U supabase_admin -d postgres --schema="$s" --format=custom > "$out.tmp"
+  [[ -s "$out.tmp" ]] || { rm -f "$out.tmp"; echo "[$STAMP] LỖI: backup $s rỗng"; exit 1; }
+  mv "$out.tmp" "$out"
+  ls -1t "$dir"/"${s}"_*.dump | tail -n +$((KEEP + 1)) | xargs -r rm -f
+  echo "[$STAMP] $s: $(du -h "$out" | cut -f1) → $out"
 done
+
+[[ -n "$SCHEMAS" ]] && { echo "[$STAMP] Backup xong."; exit 0; }
 
 # Danh sách user (không kèm mật khẩu — mật khẩu nằm trong .env của từng website).
 docker exec -e PGPASSWORD="$PGPASSWORD" "$DB_CONTAINER" \
