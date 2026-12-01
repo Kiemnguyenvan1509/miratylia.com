@@ -9,6 +9,7 @@ import {
 import { logout } from "@/app/admin/(auth)/dang-nhap/actions";
 import { Logo } from "@/components/ui/Logo";
 import { LinkPending, PendingButton } from "./loading";
+import { ChangePasswordButton } from "./ChangePasswordDialog";
 
 const NAV = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true },
@@ -47,6 +48,7 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
       <a href="/" target="_blank" rel="noopener" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] text-charcoal/80 hover:bg-charcoal/5">
         <ExternalLink className="size-5" aria-hidden /> Xem website
       </a>
+      <ChangePasswordButton />
       <form action={logout}>
         <PendingButton
           pendingText="Đang đăng xuất…"

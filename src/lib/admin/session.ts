@@ -43,6 +43,12 @@ export async function destroySession() {
   jar.delete(SESSION_COOKIE);
 }
 
+/** Mã băm token của phiên hiện tại (để khi đổi mật khẩu giữ lại phiên này, đăng xuất các thiết bị khác). */
+export async function currentSessionHash(): Promise<string | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token ? sha256(token) : null;
+}
+
 /** Admin đang đăng nhập, hoặc null. */
 export async function getAdmin(): Promise<AdminUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
