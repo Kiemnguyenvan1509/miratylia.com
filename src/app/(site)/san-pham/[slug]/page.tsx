@@ -5,6 +5,8 @@ import { Camera, ChevronDown, Gift, MessageCircle, Store } from "lucide-react";
 import { categories, site } from "@/config/site";
 import { getSiteContent } from "@/lib/content";
 import { canShowPrice } from "@/lib/product";
+import { minPrice } from "@/lib/format";
+import { firstDescription, pageMetadata, productOgImage } from "@/lib/seo";
 import { getAllProductSlugs, getProductBySlug, getRelatedProducts, productHref } from "@/lib/catalog";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -23,18 +25,21 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/san-pham/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
+  // Không tồn tại / bị ẩn / trong thùng rác → trang 404 (Next tự gắn noindex), dùng metadata mặc định.
   if (!product) return {};
-  const image = product.images[0]?.url;
-  return {
+  const { settings } = await getSiteContent();
+  const price = canShowPrice(product, settings.showPrices) ? minPrice(product) : null;
+  return pageMetadata({
     title: product.name,
-    description: product.shortDescription,
-    alternates: { canonical: productHref(product) },
-    openGraph: {
-      title: `${product.name} | ${site.name}`,
-      description: product.shortDescription,
-      images: image ? [image] : undefined,
-    },
-  };
+    // Thiếu mô tả ngắn → lấy đầu mô tả chi tiết → mô tả thương hiệu.
+    description: firstDescription(product.shortDescription, product.description),
+    path: productHref(product),
+    image: productOgImage(product),
+    other:
+      price !== null
+        ? { "product:price:amount": String(price), "product:price:currency": "VND" }
+        : undefined,
+  });
 }
 
 const assuranceIcons = { message: MessageCircle, store: Store, camera: Camera, gift: Gift };

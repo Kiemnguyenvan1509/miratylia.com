@@ -28,6 +28,13 @@ npm run build && npm start   # build cần kết nối được database
 
 Triển khai lên VPS: xem [`deploy/README.md`](deploy/README.md).
 
+## SEO & link preview (Zalo, Facebook)
+
+- Website render phía server → HTML trả về đã có đủ thẻ Open Graph / Twitter / canonical (bot không cần chạy JavaScript).
+- Metadata mọi trang tạo bằng `pageMetadata()` trong `src/lib/seo.ts` (luôn đủ og:type, og:url, og:site_name, og:locale, og:image…).
+- Ảnh chia sẻ sản phẩm: `/og/san-pham/<slug>.jpg?v=<mã>` — JPEG 1200×630 tạo từ ảnh đại diện thật (không cắt, nền kem). Không có ảnh → ảnh thương hiệu `src/app/opengraph-image.png`.
+- **`SITE_URL` trong `.env`** là gốc của mọi URL tuyệt đối. Địa chỉ IP/localhost → tự gắn `noindex` toàn site. Có tên miền: đổi thành `https://miritalya.com` rồi build lại.
+
 ## Trang quản trị (CMS)
 
 - Địa chỉ: `/admin` (đăng nhập bằng email + mật khẩu). Tạo tài khoản / đặt lại mật khẩu trên VPS:

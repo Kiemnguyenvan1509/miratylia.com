@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowUpRight, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { site } from "@/config/site";
 import { getSiteContent } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Reveal } from "@/components/motion/Reveal";
@@ -10,11 +11,7 @@ import { ZaloButton } from "@/components/zalo/ZaloButton";
 
 const intro = "Tư vấn 1:1 về nước hoa, hoa tươi và hoa sáp — nhắn Zalo, gọi hotline hoặc ghé trực tiếp cửa hàng.";
 
-export const metadata: Metadata = {
-  title: "Liên hệ",
-  description: intro,
-  alternates: { canonical: "/lien-he" },
-};
+export const metadata: Metadata = pageMetadata({ title: "Liên hệ", description: intro, path: "/lien-he" });
 
 /** Trang Liên hệ (Đặc Tả: Zalo, hotline, địa chỉ, bản đồ). Không có form liên hệ (quyết định giai đoạn 2). */
 export default async function ContactPage() {

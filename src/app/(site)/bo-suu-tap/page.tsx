@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { MessageCircle } from "lucide-react";
 import { getCollections, getProductsByIds } from "@/lib/catalog";
+import { BRAND_OG_IMAGE, pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Reveal } from "@/components/motion/Reveal";
@@ -13,11 +14,16 @@ import { ZaloCtaBand } from "@/components/home/ZaloCtaBand";
 const intro =
   "Những bộ sưu tập được tuyển chọn từ cả ba không gian nước hoa, hoa tươi và hoa sáp — gợi ý sẵn cho từng dịp tặng quà và phong cách sống.";
 
-export const metadata: Metadata = {
-  title: "Bộ sưu tập",
-  description: intro,
-  alternates: { canonical: "/bo-suu-tap" },
-};
+/** Ảnh chia sẻ: ảnh bìa bộ sưu tập đầu tiên (admin chọn), không có thì ảnh thương hiệu. */
+export async function generateMetadata(): Promise<Metadata> {
+  const first = (await getCollections())[0];
+  return pageMetadata({
+    title: "Bộ sưu tập",
+    description: intro,
+    path: "/bo-suu-tap",
+    image: first?.imageUrl ? { url: first.imageUrl, alt: first.name } : BRAND_OG_IMAGE,
+  });
+}
 
 /** Trang Bộ sưu tập (Đặc Tả: tổng hợp sản phẩm nổi bật của cả 3 nhóm, admin tự chọn). */
 export default async function CollectionsPage() {

@@ -3,11 +3,20 @@
  * Phần `contact` là dữ liệu tạm — từ mốc C sẽ lấy từ bảng `settings` (admin sửa được).
  */
 
+/**
+ * Địa chỉ gốc của website — dùng cho mọi URL tuyệt đối (Open Graph, canonical, sitemap, JSON-LD).
+ * Đặt trong .env: SITE_URL=http://157.10.200.113 (chạy thử) → SITE_URL=https://miritalya.com (khi có tên miền + SSL).
+ * Đổi xong phải build lại (giá trị được ghi vào các trang dựng sẵn).
+ */
+const SITE_URL = (process.env.SITE_URL || "https://miritalya.com").replace(/\/+$/, "");
+
 export const site = {
   name: "Mira Tylia",
   shortName: "Mira Tylia",
   domain: "miritalya.com",
-  url: "https://miritalya.com",
+  url: SITE_URL,
+  /** Đang chạy thử bằng địa chỉ IP / localhost → gắn noindex toàn site (bot xem trước link vẫn đọc được). */
+  isPreview: /^https?:\/\/(\d{1,3}(\.\d{1,3}){3}|localhost)(:\d+)?$/i.test(SITE_URL),
   description:
     "Mira Tylia — nước hoa, hoa tươi và hoa sáp cao cấp. Tư vấn và đặt hàng nhanh qua Zalo.",
   tagline:

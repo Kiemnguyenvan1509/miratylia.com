@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Clock, Hand, Leaf, MapPin, MessageCircle, Waves } from "lucide-react";
 import { site } from "@/config/site";
 import { getSiteContent } from "@/lib/content";
+import { BRAND_OG_IMAGE, firstDescription, pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Reveal } from "@/components/motion/Reveal";
@@ -12,7 +13,12 @@ import { ZaloCtaBand } from "@/components/home/ZaloCtaBand";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { about } = await getSiteContent();
-  return { title: "Về chúng tôi", description: about.hero.text, alternates: { canonical: "/ve-chung-toi" } };
+  return pageMetadata({
+    title: "Về chúng tôi",
+    description: firstDescription(about.hero.text, about.story.paragraphs[0]),
+    path: "/ve-chung-toi",
+    image: about.hero.image ? { url: about.hero.image, alt: about.hero.imageAlt || "Cửa hàng Mira Tylia" } : BRAND_OG_IMAGE,
+  });
 }
 
 const icons = { leaf: Leaf, hand: Hand, waves: Waves, message: MessageCircle };

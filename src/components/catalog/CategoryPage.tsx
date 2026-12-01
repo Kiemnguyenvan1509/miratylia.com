@@ -1,7 +1,8 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { categories, site, type CategorySlug } from "@/config/site";
+import { categories, type CategorySlug } from "@/config/site";
 import { getSiteContent } from "@/lib/content";
+import { BRAND_OG_IMAGE, firstDescription, pageMetadata } from "@/lib/seo";
 import { getProductsByCategory } from "@/lib/catalog";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -10,12 +11,12 @@ import { ConsultBanner } from "./ConsultBanner";
 
 export async function categoryMetadata(slug: CategorySlug): Promise<Metadata> {
   const page = (await getSiteContent()).categoryPages[slug];
-  return {
+  return pageMetadata({
     title: categories[slug].name,
-    description: page.intro,
-    alternates: { canonical: categories[slug].href },
-    openGraph: { title: `${categories[slug].name} | ${site.name}`, description: page.intro, images: [page.image] },
-  };
+    description: firstDescription(page.intro, page.title),
+    path: categories[slug].href,
+    image: page.image ? { url: page.image, alt: page.imageAlt || categories[slug].name } : BRAND_OG_IMAGE,
+  });
 }
 
 /**
