@@ -1,6 +1,8 @@
 # Triển khai lên VPS (Next.js + PostgreSQL cùng một máy)
 
-Mô hình: **Nginx** (cổng 80/443, SSL) → **Next.js** chạy bằng PM2 (127.0.0.1:3100) → **PostgreSQL** (127.0.0.1:5433 trên VPS hiện tại vì 5432 đang bị Supabase dùng; không mở ra Internet).
+Mô hình: **Nginx** (cổng 80/443, SSL) → **Next.js** chạy bằng PM2 (127.0.0.1:3100) → **PostgreSQL của Supabase tự cài** (bộ dùng chung `/opt/supabase-shared`, qua Supavisor 127.0.0.1:5442, schema riêng `miratylia`).
+
+> **Database:** dùng chung một Supabase cho nhiều khách, mỗi khách một user + schema riêng. Cách tạo, backup, giới hạn: [`supabase/README.md`](supabase/README.md). Mục 1–2 bên dưới chỉ dùng khi muốn cài PostgreSQL riêng không qua Supabase.
 Ảnh admin upload lưu ở `/www/wwwroot/miratylia/uploads`, Nginx phục vụ trực tiếp tại `/uploads/`.
 
 Cấu hình khuyến nghị: Ubuntu 24.04 LTS, 2 vCPU, 2–4GB RAM, 40GB SSD (Postgres + Next.js cùng máy).
@@ -57,15 +59,15 @@ sudo apt install -y certbot python3-certbot-nginx && sudo certbot --nginx -d mir
 
 ## 5. Backup hằng tuần
 
+- Database (mọi khách): `supabase/backup-schemas.sh` — xem [`supabase/README.md`](supabase/README.md).
+- Ảnh upload của website này: `deploy/backup.sh`.
+
 ```bash
-chmod +x deploy/backup.sh
-sudo mkdir -p /var/backups/miratylia && sudo chown $USER /var/backups/miratylia
 crontab -e
-# 0 3 * * 0  /www/wwwroot/miratylia/web/deploy/backup.sh >> $HOME/miratylia-backup.log 2>&1
+# 30 3 * * 0  bash /www/wwwroot/miratylia/web/deploy/backup.sh >> /root/miratylia-backup.log 2>&1
 ```
 
-Khôi phục: `pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" /var/backups/miratylia/db_<ngày>.dump`
-Nên đồng bộ thêm `/var/backups/miratylia` ra ngoài VPS (ví dụ `rclone` lên Google Drive).
+Nên đồng bộ `/var/backups/` ra ngoài VPS (ví dụ `rclone` lên Google Drive).
 
 ## Cập nhật code (deploy lại)
 

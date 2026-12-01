@@ -18,7 +18,9 @@ function createPool() {
   const pool = new Pool({
     connectionString,
     // Website nhỏ (~50 sản phẩm, dữ liệu được cache) → vài kết nối là đủ.
-    max: Number(process.env.DATABASE_POOL_MAX ?? 5),
+    // Lúc `next build` có nhiều tiến trình chạy song song → mỗi tiến trình chỉ mở 1 kết nối,
+    // tránh vượt giới hạn kết nối của user khách trên Supabase dùng chung.
+    max: process.env.NEXT_PHASE === "phase-production-build" ? 1 : Number(process.env.DATABASE_POOL_MAX ?? 5),
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
   });
