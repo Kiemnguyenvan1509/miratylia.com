@@ -5,6 +5,8 @@
  * (Server Action là endpoint công khai — không dựa vào việc trang đã kiểm tra đăng nhập).
  */
 import { updateTag } from "next/cache";
+import { after } from "next/server";
+import { headers } from "next/headers";
 import { query } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin/session";
 import { CATALOG_TAG } from "@/lib/catalog";
@@ -44,6 +46,24 @@ export async function uploadImageAction(formData: FormData): Promise<ActionResul
 // ---------------------------------------------------------------------------
 // Sản phẩm
 // ---------------------------------------------------------------------------
+
+/**
+ * Mở trước trang sản phẩm ngay sau khi lưu (chạy nền, không làm chậm admin).
+ * Đường dẫn chưa có lúc build: lượt truy cập ĐẦU TIÊN chỉ nhận khung trang tạm; lượt này "mồi" để
+ * khách và Google luôn nhận trang đầy đủ (tiêu đề, mô tả đúng).
+ */
+async function warmProductPage(slug: string) {
+  const h = await headers();
+  const host = h.get("host");
+  if (!host) return;
+  const url = `${h.get("x-forwarded-proto") === "https" ? "https" : "http"}://${host}/san-pham/${slug}`;
+  after(async () => {
+    await new Promise((r) => setTimeout(r, 500));
+    await fetch(url, { headers: { "user-agent": "MiraTylia-warmup" } }).catch(() => {});
+  });
+}
+
+// ---------------------------------------------------------------------------
 export async function saveProductAction(input: unknown): Promise<ActionResult<{ id: string; slug: string }>> {
   await requireAdmin();
   const parsed = productInputSchema.safeParse(input);
@@ -53,6 +73,7 @@ export async function saveProductAction(input: unknown): Promise<ActionResult<{ 
   try {
     const saved = await products.saveProduct(parsed.data);
     updateTag(CATALOG_TAG);
+    await warmProductPage(saved.slug);
     return { ok: true, data: saved, message: parsed.data.id ? "Đã lưu thay đổi" : "Đã thêm sản phẩm" };
   } catch (err) {
     return fail(err, "Không lưu được sản phẩm");

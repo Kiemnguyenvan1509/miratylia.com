@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Camera, ChevronDown, Gift, MessageCircle, Store } from "lucide-react";
 import { categories, site } from "@/config/site";
@@ -39,7 +40,20 @@ export async function generateMetadata({ params }: PageProps<"/san-pham/[slug]">
 const assuranceIcons = { message: MessageCircle, store: Store, camera: Camera, gift: Gift };
 
 /** Trang chi tiết sản phẩm (Đặc Tả mục 3 + bản Stitch "Chi tiết sản phẩm"). */
-export default async function ProductPage({ params }: PageProps<"/san-pham/[slug]">) {
+/**
+ * Đọc `params` BÊN TRONG <Suspense> (Next 16 + Cache Components + Partial Prefetching):
+ * sản phẩm admin thêm sau khi build vẫn có tiêu đề/mô tả đúng và không bị gắn noindex.
+ * Nếu đọc params ở ngoài, khung trang dựng sẵn cho đường dẫn chưa biết mang trạng thái "không tìm thấy".
+ */
+export default function ProductPage(props: PageProps<"/san-pham/[slug]">) {
+  return (
+    <Suspense fallback={<div className="min-h-[80svh] pt-header" aria-busy="true" />}>
+      <ProductContent {...props} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ params }: PageProps<"/san-pham/[slug]">) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
