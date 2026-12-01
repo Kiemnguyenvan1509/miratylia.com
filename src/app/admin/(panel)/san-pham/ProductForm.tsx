@@ -12,6 +12,7 @@ import {
   Field, FormErrorsProvider, ListEditor, PriceInput, SaveBar, Section, Select, TextArea, TextInput, Toggle, useSaver,
 } from "@/components/admin/form";
 import { ProductImages } from "@/components/admin/images";
+import { Spinner } from "@/components/admin/loading";
 import { saveProductAction, trashProductAction } from "../actions";
 
 
@@ -157,6 +158,7 @@ export function ProductForm({ initial, savedSlug }: { initial: FormValue; savedS
           dirty={dirty}
           status={status}
           label={isNew ? "Thêm sản phẩm" : "Lưu thay đổi"}
+          busy={trashing}
           extra={
             !isNew && (
               <>
@@ -165,8 +167,8 @@ export function ProductForm({ initial, savedSlug }: { initial: FormValue; savedS
                     <ExternalLink className="size-4" /> Xem
                   </a>
                 )}
-                <button type="button" className="admin-btn admin-btn-danger" onClick={onTrash} disabled={trashing}>
-                  <Trash2 className="size-4" /> Xóa
+                <button type="button" className="admin-btn admin-btn-danger" onClick={onTrash} disabled={trashing} aria-busy={trashing}>
+                  {trashing ? <Spinner /> : <Trash2 className="size-4" />} {trashing ? "Đang xóa…" : "Xóa"}
                 </button>
               </>
             )

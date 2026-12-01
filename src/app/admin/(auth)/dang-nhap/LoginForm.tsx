@@ -2,11 +2,13 @@
 
 import { useActionState } from "react";
 import { login, type LoginState } from "./actions";
+import { Spinner } from "@/components/admin/loading";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-4" aria-busy={pending}>
+      <fieldset disabled={pending} className="contents">
       <label className="flex flex-col gap-1.5">
         <span className="text-body-sm font-semibold">Email</span>
         <input
@@ -27,9 +29,11 @@ export function LoginForm() {
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="admin-btn admin-btn-primary min-h-12">
+      <button type="submit" className="admin-btn admin-btn-primary min-h-12">
+        {pending && <Spinner className="size-5" />}
         {pending ? "Đang đăng nhập…" : "Đăng nhập"}
       </button>
+      </fieldset>
     </form>
   );
 }

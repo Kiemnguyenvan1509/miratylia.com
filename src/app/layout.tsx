@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Playfair_Display } from "next/font/google";
+import { Suspense } from "react";
 import { site } from "@/config/site";
+import { NavProgress } from "@/components/ui/NavProgress";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -49,7 +51,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${playfair.variable} ${playfairItalic.variable} ${montserrat.variable} antialiased`}>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {/* Thanh tiến trình khi chuyển trang (website + trang quản trị) */}
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

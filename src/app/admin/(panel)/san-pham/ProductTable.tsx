@@ -11,6 +11,7 @@ import { normalize } from "@/lib/search";
 import { STOCK_LABELS } from "@/lib/product";
 import type { AdminProductRow } from "@/lib/admin/products";
 import { setProductFlagsAction, trashProductAction } from "../actions";
+import { LinkPending, Spinner } from "@/components/admin/loading";
 
 const STATUS = [
   { value: "", label: "Tất cả trạng thái" },
@@ -49,25 +50,52 @@ export function ProductTable({
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...change } : r)));
   }
 
+  /** Nút đang chờ server: "<id>:isVisible" | "<id>:isFeatured" | "<id>:trash" */
+  const [busy, setBusy] = useState<Set<string>>(new Set());
+  const mark = (key: string, on: boolean) =>
+    setBusy((b) => {
+      const n = new Set(b);
+      if (on) n.add(key);
+      else n.delete(key);
+      return n;
+    });
+
+  /** Bật/tắt nổi bật, ẩn/hiện: vòng xoay trên đúng nút, chỉ đổi khi server xác nhận. */
   function toggle(p: AdminProductRow, key: "isVisible" | "isFeatured") {
+    const k = `${p.id}:${key}`;
+    if (busy.has(k)) return;
     const next = !p[key];
-    patch(p.id, { [key]: next });
+    mark(k, true);
     startTransition(async () => {
-      const res = await setProductFlagsAction(p.id, { [key]: next });
-      if (!res.ok) {
-        patch(p.id, { [key]: !next });
-        setMsg(res.error);
+      try {
+        const res = await setProductFlagsAction(p.id, { [key]: next });
+        if (res.ok) patch(p.id, { [key]: next });
+        else setMsg(res.error);
+      } catch {
+        setMsg("Mất kết nối — thử lại");
+      } finally {
+        mark(k, false);
       }
     });
   }
 
   function trash(p: AdminProductRow) {
     if (!confirm(`Chuyển "${p.name}" vào thùng rác?\nCó thể khôi phục trong 30 ngày.`)) return;
-    setRows((rs) => rs.filter((r) => r.id !== p.id));
+    const k = `${p.id}:trash`;
+    mark(k, true);
     startTransition(async () => {
-      const res = await trashProductAction(p.id);
-      setMsg(res.ok ? (res.message ?? null) : res.error);
-      router.refresh();
+      try {
+        const res = await trashProductAction(p.id);
+        setMsg(res.ok ? (res.message ?? null) : res.error);
+        if (res.ok) {
+          setRows((rs) => rs.filter((r) => r.id !== p.id));
+          router.refresh();
+        }
+      } catch {
+        setMsg("Mất kết nối — thử lại");
+      } finally {
+        mark(k, false);
+      }
     });
   }
 
@@ -92,13 +120,17 @@ export function ProductTable({
       {msg && <p role="status" className="rounded-lg bg-white px-3 py-2 text-[14px] shadow-soft">{msg}</p>}
 
       <ul className="flex flex-col gap-2">
-        {visible.map((p) => (
-          <li key={p.id} className={`admin-card flex items-center gap-3 !p-3 ${p.isVisible ? "" : "opacity-70"}`}>
+        {visible.map((p) => {
+          const bFeat = busy.has(`${p.id}:isFeatured`);
+          const bVis = busy.has(`${p.id}:isVisible`);
+          const bTrash = busy.has(`${p.id}:trash`);
+          return (
+          <li key={p.id} className={`admin-card flex items-center gap-3 !p-3 ${p.isVisible ? "" : "opacity-70"} ${bTrash ? "pointer-events-none opacity-50" : ""}`}>
             <Link href={`/admin/san-pham/${p.id}`} className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-charcoal/5">
               {p.image && <Image src={p.image} alt="" fill sizes="64px" className="object-cover" />}
             </Link>
             <Link href={`/admin/san-pham/${p.id}`} className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-semibold">{p.name}</span>
+              <span className="flex items-center gap-2"><span className="truncate text-[15px] font-semibold">{p.name}</span><LinkPending /></span>
               <span className="block truncate text-[13px] text-charcoal/60">
                 <span className="mr-1 inline-block size-2 rounded-full align-middle" style={{ background: categories[p.category].accent }} />
                 {categories[p.category].name}
@@ -114,24 +146,25 @@ export function ProductTable({
               </span>
             </Link>
             <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
-              <button type="button" onClick={() => toggle(p, "isFeatured")} title={p.isFeatured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"} aria-label={p.isFeatured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"} aria-pressed={p.isFeatured}
+              <button type="button" onClick={() => toggle(p, "isFeatured")} disabled={bFeat} aria-busy={bFeat} title={p.isFeatured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"} aria-label={p.isFeatured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"} aria-pressed={p.isFeatured}
                 className={`flex size-10 items-center justify-center rounded-lg border ${p.isFeatured ? "border-amber-300 bg-amber-50 text-amber-600" : "border-charcoal/15 text-charcoal/40"}`}>
-                <Star className="size-4" fill={p.isFeatured ? "currentColor" : "none"} />
+                {bFeat ? <Spinner /> : <Star className="size-4" fill={p.isFeatured ? "currentColor" : "none"} />}
               </button>
-              <button type="button" onClick={() => toggle(p, "isVisible")} title={p.isVisible ? "Ẩn khỏi website" : "Hiện trên website"} aria-label={p.isVisible ? "Ẩn khỏi website" : "Hiện trên website"}
+              <button type="button" onClick={() => toggle(p, "isVisible")} disabled={bVis} aria-busy={bVis} title={p.isVisible ? "Ẩn khỏi website" : "Hiện trên website"} aria-label={p.isVisible ? "Ẩn khỏi website" : "Hiện trên website"}
                 className="flex size-10 items-center justify-center rounded-lg border border-charcoal/15">
-                {p.isVisible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                {bVis ? <Spinner /> : p.isVisible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
               </button>
               <Link href={`/admin/san-pham/${p.id}`} aria-label="Sửa" className="hidden size-10 items-center justify-center rounded-lg border border-charcoal/15 sm:flex">
                 <Pencil className="size-4" />
               </Link>
-              <button type="button" onClick={() => trash(p)} aria-label="Xóa" title="Chuyển vào thùng rác"
+              <button type="button" onClick={() => trash(p)} disabled={bTrash} aria-busy={bTrash} aria-label="Xóa" title="Chuyển vào thùng rác"
                 className="hidden size-10 items-center justify-center rounded-lg border border-red-200 text-red-700 sm:flex">
-                <Trash2 className="size-4" />
+                {bTrash ? <Spinner /> : <Trash2 className="size-4" />}
               </button>
             </div>
           </li>
-        ))}
+          );
+        })}
         {visible.length === 0 && <li className="admin-card text-center text-charcoal/60">Không có sản phẩm phù hợp.</li>}
       </ul>
     </div>

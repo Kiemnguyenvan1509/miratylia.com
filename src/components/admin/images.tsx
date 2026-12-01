@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
 import { uploadImageAction } from "@/app/admin/(panel)/actions";
 import { useFieldError } from "./form";
+import { Spinner } from "./loading";
 
 const MAX_SIDE = 2400;
 
@@ -78,8 +79,8 @@ export function ImageField({
         )}
       </div>
       <input ref={input} type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files)} />
-      <button type="button" className="admin-btn admin-btn-ghost w-fit" onClick={() => input.current?.click()} disabled={busy}>
-        <ImagePlus className="size-4" /> {value ? "Đổi ảnh" : "Chọn ảnh"}
+      <button type="button" className="admin-btn admin-btn-ghost w-fit" onClick={() => input.current?.click()} disabled={busy} aria-busy={busy}>
+        {busy ? <Spinner /> : <ImagePlus className="size-4" />} {busy ? "Đang tải ảnh…" : value ? "Đổi ảnh" : "Chọn ảnh"}
       </button>
       {(err || fieldError) && <span className="text-[13px] font-medium text-red-700">{err ?? fieldError}</span>}
     </div>
@@ -92,6 +93,7 @@ export function ProductImages({
 }: { images: { url: string; alt: string }[]; onChange: (v: { url: string; alt: string }[]) => void; max: number; altFallback: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(0);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [err, setErr] = useState<string | null>(null);
   const fieldError = useFieldError("images");
 
@@ -101,8 +103,10 @@ export function ProductImages({
     if (files.length > list.length) setErr(`Chỉ thêm được ${max} ảnh — bỏ bớt ảnh cũ nếu cần`);
     else setErr(null);
     setBusy(list.length);
+    setProgress({ done: 0, total: list.length });
     let current = images;
-    for (const file of list) {
+    for (const [i, file] of list.entries()) {
+      setProgress({ done: i, total: list.length });
       try {
         const url = await uploadFile(file, "products");
         current = [...current, { url, alt: altFallback }];
@@ -164,9 +168,10 @@ export function ProductImages({
         ))}
       </ul>
       <input ref={input} type="file" accept="image/*" multiple className="sr-only" onChange={(e) => pick(e.target.files)} />
-      {images.length + busy < max && (
-        <button type="button" className="admin-btn admin-btn-ghost w-fit" onClick={() => input.current?.click()} disabled={busy > 0}>
-          <ImagePlus className="size-4" /> Thêm ảnh ({images.length}/{max})
+      {(busy > 0 || images.length < max) && (
+        <button type="button" className="admin-btn admin-btn-ghost w-fit" onClick={() => input.current?.click()} disabled={busy > 0} aria-busy={busy > 0}>
+          {busy > 0 ? <Spinner /> : <ImagePlus className="size-4" />}
+          {busy > 0 ? `Đang tải ảnh (${progress.done + 1}/${progress.total})…` : `Thêm ảnh (${images.length}/${max})`}
         </button>
       )}
       <span className="admin-hint">Chụp vuông hoặc dọc 4:5, nền sạch. Ảnh được tự thu nhỏ và nén khi tải lên. Bấm ★ để chọn ảnh đại diện.</span>

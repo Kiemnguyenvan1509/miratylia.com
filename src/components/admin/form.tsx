@@ -7,6 +7,7 @@
  */
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { Spinner } from "./loading";
 import type { ActionResult } from "@/lib/admin/product-schema";
 
 // ---------------------------------------------------------------------------
@@ -262,9 +263,13 @@ export function useSaver<T>(initial: T) {
   return { value, setValue, errors, status, pending, dirty, save, reset };
 }
 
-/** Thanh Lưu dính dưới màn hình (dễ bấm trên điện thoại). */
+/**
+ * Thanh Lưu dính dưới màn hình (dễ bấm trên điện thoại).
+ * Đang lưu: nút Lưu hiện vòng xoay, các nút đi kèm (Xem, Xóa) bị khóa để tránh bấm chồng.
+ * `busy`: đang làm việc khác (vd đang xóa) → khóa nút Lưu.
+ */
 export function SaveBar({
-  onSave, pending, dirty, status, extra, label = "Lưu thay đổi",
+  onSave, pending, dirty, status, extra, label = "Lưu thay đổi", busy = false,
 }: {
   onSave: () => void;
   pending: boolean;
@@ -272,19 +277,29 @@ export function SaveBar({
   status: { type: "ok" | "error"; text: string } | null;
   extra?: ReactNode;
   label?: string;
+  busy?: boolean;
 }) {
   return (
     <div className="sticky bottom-0 z-20 -mx-4 mt-2 border-t border-charcoal/10 bg-[#f6f3ef]/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="admin-btn admin-btn-primary min-w-36" onClick={onSave} disabled={pending}>
+        <button type="button" className="admin-btn admin-btn-primary min-w-36" onClick={onSave} disabled={pending || busy} aria-busy={pending}>
+          {pending && <Spinner />}
           {pending ? "Đang lưu…" : label}
         </button>
-        {extra}
+        {extra && (
+          <fieldset
+            disabled={pending}
+            aria-disabled={pending}
+            className={`flex flex-wrap items-center gap-3 ${pending ? "pointer-events-none opacity-50" : ""}`}
+          >
+            {extra}
+          </fieldset>
+        )}
         <span
           role="status"
           className={`text-[14px] ${status?.type === "error" ? "font-medium text-red-700" : status ? "text-green-700" : "text-charcoal/60"}`}
         >
-          {status ? status.text : dirty ? "Có thay đổi chưa lưu" : ""}
+          {pending ? "" : status ? status.text : dirty ? "Có thay đổi chưa lưu" : ""}
         </span>
       </div>
     </div>

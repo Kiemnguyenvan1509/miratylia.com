@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { listProducts } from "@/lib/admin/products";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { ProductTable } from "./ProductTable";
+import { LinkPending } from "@/components/admin/loading";
 
 export const metadata: Metadata = { title: "Sản phẩm" };
 
@@ -18,7 +19,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/s
         description={`${products.length} sản phẩm`}
         actions={
           <Link href="/admin/san-pham/moi" className="admin-btn admin-btn-primary">
-            <Plus className="size-4" /> Thêm sản phẩm
+            <Plus className="size-4" /> Thêm sản phẩm <LinkPending />
           </Link>
         }
       />

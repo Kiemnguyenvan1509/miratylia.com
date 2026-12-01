@@ -8,6 +8,7 @@ import { getDashboardStats, purgeOldTrash, TRASH_DAYS } from "@/lib/admin/produc
 import { getPublicSettings } from "@/lib/content";
 import { formatPrice } from "@/lib/format";
 import { PageTitle } from "@/components/admin/PageTitle";
+import { LinkPending } from "@/components/admin/loading";
 
 export const metadata: Metadata = { title: "Tổng quan" };
 
@@ -29,7 +30,7 @@ export default async function DashboardPage() {
         description={`Xin chào ${admin.email}`}
         actions={
           <Link href="/admin/san-pham/moi" className="admin-btn admin-btn-primary">
-            <Plus className="size-4" /> Thêm sản phẩm
+            <Plus className="size-4" /> Thêm sản phẩm <LinkPending />
           </Link>
         }
       />
@@ -42,6 +43,7 @@ export default async function DashboardPage() {
               <span className="text-[14px] text-charcoal/60">{c.label}</span>
               <span className="text-[28px] font-semibold">{c.value}</span>
             </span>
+            <span className="ml-auto"><LinkPending /></span>
           </Link>
         ))}
       </div>
@@ -55,7 +57,7 @@ export default async function DashboardPage() {
 
       <Link href="/admin/cai-dat#gia" className="admin-card flex items-center justify-between gap-3 hover:shadow-lift">
         <span className="flex flex-col">
-          <span className="text-[15px] font-semibold">Hiển thị giá trên website</span>
+          <span className="flex items-center gap-2 text-[15px] font-semibold">Hiển thị giá trên website <LinkPending /></span>
           <span className="admin-hint">Bấm để đổi trong mục Liên hệ &amp; cài đặt</span>
         </span>
         <span className={`rounded-full px-3 py-1 text-[14px] font-semibold ${settings.showPrices ? "bg-green-100 text-green-800" : "bg-charcoal/10 text-charcoal"}`}>
@@ -79,6 +81,7 @@ export default async function DashboardPage() {
                     {p.isVisible ? "" : " · đang ẩn"}
                   </span>
                 </span>
+                <LinkPending />
               </Link>
             </li>
           ))}
@@ -91,7 +94,7 @@ export default async function DashboardPage() {
 function Stat({ icon, label, value, href, hint }: { icon: React.ReactNode; label: string; value: number; href: string; hint?: string }) {
   return (
     <Link href={href} className="admin-card flex flex-col gap-1 hover:shadow-lift">
-      <span className="flex items-center gap-2 text-charcoal/60">{icon}<span className="text-[14px]">{label}</span></span>
+      <span className="flex items-center gap-2 text-charcoal/60">{icon}<span className="flex-1 text-[14px]">{label}</span><LinkPending /></span>
       <span className="text-[24px] font-semibold">{value}</span>
       {hint && <span className="admin-hint">{hint}</span>}
     </Link>

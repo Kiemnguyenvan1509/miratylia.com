@@ -7,6 +7,7 @@ import type { CollectionInput } from "@/lib/admin/collection-schema";
 import { slugify } from "@/lib/admin/product-schema";
 import { Field, FormErrorsProvider, ListEditor, SaveBar, Section, TextArea, TextInput, Toggle, useSaver } from "@/components/admin/form";
 import { ImageField } from "@/components/admin/images";
+import { Spinner } from "@/components/admin/loading";
 import { ProductPicker, type ProductOption } from "@/components/admin/ProductPicker";
 import { deleteCollectionAction, saveCollectionAction } from "../actions";
 
@@ -72,12 +73,14 @@ export function CollectionForm({ initial, options }: { initial: CollectionInput;
           dirty={dirty}
           status={status}
           label={c.id ? "Lưu thay đổi" : "Thêm bộ sưu tập"}
+          busy={deleting}
           extra={
             c.id && (
               <button
                 type="button"
                 className="admin-btn admin-btn-danger"
                 disabled={deleting}
+                aria-busy={deleting}
                 onClick={() => {
                   if (!confirm(`Xóa bộ sưu tập "${c.name}"?\n(Sản phẩm bên trong KHÔNG bị xóa.)`)) return;
                   start(async () => {
@@ -86,7 +89,7 @@ export function CollectionForm({ initial, options }: { initial: CollectionInput;
                   });
                 }}
               >
-                <Trash2 className="size-4" /> Xóa
+                {deleting ? <Spinner /> : <Trash2 className="size-4" />} {deleting ? "Đang xóa…" : "Xóa"}
               </button>
             )
           }

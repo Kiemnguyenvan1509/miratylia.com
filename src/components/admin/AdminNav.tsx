@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { logout } from "@/app/admin/(auth)/dang-nhap/actions";
 import { Logo } from "@/components/ui/Logo";
+import { LinkPending, PendingButton } from "./loading";
 
 const NAV = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true },
@@ -37,7 +38,8 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
             }`}
           >
             <Icon className="size-5 shrink-0" aria-hidden />
-            {label}
+            <span className="flex-1">{label}</span>
+            <LinkPending />
           </Link>
         );
       })}
@@ -46,9 +48,13 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
         <ExternalLink className="size-5" aria-hidden /> Xem website
       </a>
       <form action={logout}>
-        <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-[15px] text-charcoal/80 hover:bg-charcoal/5">
-          <LogOut className="size-5" aria-hidden /> Đăng xuất
-        </button>
+        <PendingButton
+          pendingText="Đang đăng xuất…"
+          icon={<LogOut className="size-5" aria-hidden />}
+          className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-[15px] text-charcoal/80 hover:bg-charcoal/5 disabled:opacity-70"
+        >
+          Đăng xuất
+        </PendingButton>
       </form>
     </nav>
   );
