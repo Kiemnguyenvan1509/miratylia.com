@@ -49,4 +49,5 @@ end $$;
 select n.nspname as schema_khach, r.rolconnlimit as gioi_han_ket_noi
 from pg_namespace n
 join pg_roles r on r.oid = n.nspowner and r.rolname = n.nspname
+where n.nspname not in ('pgbouncer')   -- schema hệ thống của Supabase
 order by 1;

@@ -29,7 +29,7 @@ psql_admin() {
 mkdir -p "$BACKUP_DIR"
 umask 077
 
-schemas="$(psql_admin -c "select n.nspname from pg_namespace n join pg_roles r on r.oid = n.nspowner and r.rolname = n.nspname order by 1")"
+schemas="$(psql_admin -c "select n.nspname from pg_namespace n join pg_roles r on r.oid = n.nspowner and r.rolname = n.nspname where n.nspname not in ('pgbouncer') order by 1")"
 [[ -n "$schemas" ]] || { echo "[$STAMP] Không có schema khách nào."; exit 0; }
 
 for s in $schemas; do
