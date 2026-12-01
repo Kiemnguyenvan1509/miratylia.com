@@ -4,7 +4,7 @@
  * Server Action của trang quản trị. MỌI hàm đều gọi requireAdmin() đầu tiên
  * (Server Action là endpoint công khai — không dựa vào việc trang đã kiểm tra đăng nhập).
  */
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { after } from "next/server";
 import { headers } from "next/headers";
 import { query } from "@/lib/db";
@@ -17,6 +17,17 @@ import { productInputSchema, toFieldErrors, type ActionResult } from "@/lib/admi
 import { collectionInputSchema } from "@/lib/admin/collection-schema";
 import * as products from "@/lib/admin/products";
 import * as collections from "@/lib/admin/collections";
+
+/**
+ * Sau mọi thay đổi sản phẩm / bộ sưu tập:
+ * - updateTag: dữ liệu (danh sách sản phẩm, bộ sưu tập) đọc lại ngay.
+ * - revalidatePath: dựng lại trang chi tiết sản phẩm — kể cả trang đã lưu ở trạng thái "không tìm thấy"
+ *   (vd sản phẩm từng bị ẩn / nằm thùng rác rồi được khôi phục).
+ */
+function refreshCatalog() {
+  updateTag(CATALOG_TAG);
+  revalidatePath("/san-pham/[slug]", "page");
+}
 
 function fail(error: unknown, fallback: string): ActionResult<never> {
   console.error("[admin]", error);
@@ -59,7 +70,11 @@ async function warmProductPage(slug: string) {
   const url = `${h.get("x-forwarded-proto") === "https" ? "https" : "http"}://${host}/san-pham/${slug}`;
   after(async () => {
     await new Promise((r) => setTimeout(r, 500));
-    await fetch(url, { headers: { "user-agent": "MiraTylia-warmup" } }).catch(() => {});
+    // 2 lượt: lượt đầu kích hoạt dựng lại, lượt sau đảm bảo bản mới đã vào cache.
+    for (let i = 0; i < 2; i++) {
+      await fetch(url, { headers: { "user-agent": "MiraTylia-warmup" } }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 300));
+    }
   });
 }
 
@@ -72,7 +87,7 @@ export async function saveProductAction(input: unknown): Promise<ActionResult<{ 
   }
   try {
     const saved = await products.saveProduct(parsed.data);
-    updateTag(CATALOG_TAG);
+    refreshCatalog();
     await warmProductPage(saved.slug);
     return { ok: true, data: saved, message: parsed.data.id ? "Đã lưu thay đổi" : "Đã thêm sản phẩm" };
   } catch (err) {
@@ -86,28 +101,28 @@ export async function setProductFlagsAction(id: string, flags: { isVisible?: boo
     isVisible: typeof flags.isVisible === "boolean" ? flags.isVisible : undefined,
     isFeatured: typeof flags.isFeatured === "boolean" ? flags.isFeatured : undefined,
   });
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true };
 }
 
 export async function trashProductAction(id: string): Promise<ActionResult> {
   await requireAdmin();
   await products.moveToTrash(String(id));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true, message: `Đã chuyển vào thùng rác (tự xóa hẳn sau ${products.TRASH_DAYS} ngày)` };
 }
 
 export async function restoreProductAction(id: string): Promise<ActionResult> {
   await requireAdmin();
   await products.restoreFromTrash(String(id));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true, message: "Đã khôi phục sản phẩm" };
 }
 
 export async function deleteForeverAction(ids: string[]): Promise<ActionResult> {
   await requireAdmin();
   const n = await products.deleteForever(ids.map(String));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true, message: `Đã xóa vĩnh viễn ${n} sản phẩm` };
 }
 
@@ -122,7 +137,7 @@ export async function saveCollectionAction(input: unknown): Promise<ActionResult
   }
   try {
     const id = await collections.saveCollection(parsed.data);
-    updateTag(CATALOG_TAG);
+    refreshCatalog();
     return { ok: true, data: { id }, message: "Đã lưu bộ sưu tập" };
   } catch (err) {
     return fail(err, "Không lưu được bộ sưu tập");
@@ -132,14 +147,14 @@ export async function saveCollectionAction(input: unknown): Promise<ActionResult
 export async function deleteCollectionAction(id: string): Promise<ActionResult> {
   await requireAdmin();
   await collections.deleteCollection(String(id));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true, message: "Đã xóa bộ sưu tập" };
 }
 
 export async function reorderCollectionsAction(ids: string[]): Promise<ActionResult> {
   await requireAdmin();
   await collections.reorderCollections(ids.map(String));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true };
 }
 
