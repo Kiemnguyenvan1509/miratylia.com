@@ -4,9 +4,10 @@
  * Tài khoản admin: xem thông tin + đổi mật khẩu (popup ở menu trái).
  * Nhập sai mật khẩu hiện tại cũng tính vào giới hạn 5 lần / 15 phút như khi đăng nhập.
  */
+import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/admin/password";
-import { currentSessionHash, requireAdmin } from "@/lib/admin/session";
+import { currentSessionHash, destroyAllSessions, destroySession, getAdmin, loginPath, requireAdmin } from "@/lib/admin/session";
 
 const MAX_FAILS = 5;
 const LOCK_MINUTES = 15;
@@ -73,8 +74,22 @@ export async function changePasswordAction(_prev: ChangePasswordState, formData:
 
   await query("update admin_users set password_hash = $2 where id = $1", [admin.id, await hashPassword(next)]);
   await query("delete from admin_login_attempts where email = $1", [admin.email]);
-  // Giữ phiên đang dùng, đăng xuất mọi thiết bị khác (phòng trường hợp mật khẩu cũ bị lộ).
-  const hash = await currentSessionHash();
-  await query("delete from admin_sessions where user_id = $1 and token_hash is distinct from $2", [admin.id, hash]);
-  return { ok: true, message: "Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất." };
+  // Đăng xuất MỌI thiết bị (kể cả máy đang dùng) → đăng nhập lại bằng mật khẩu mới.
+  // Thiết bị khác đang mở trang admin sẽ tự về trang đăng nhập ở lần kiểm tra kế tiếp (≤ 1 phút).
+  await destroyAllSessions(admin.id);
+  redirect(loginPath("doi-mat-khau"));
+}
+
+/**
+ * Nhịp "đang hoạt động" từ trình duyệt (gửi khi người dùng có thao tác, tối đa ~1 lần/phút).
+ * Phiên đã bị hủy (đổi mật khẩu ở máy khác, hết thời gian chờ) → trình duyệt chuyển về trang đăng nhập.
+ */
+export async function heartbeatAction(): Promise<{ ok: boolean }> {
+  return { ok: Boolean(await getAdmin()) };
+}
+
+/** Hết thời gian không hoạt động → hủy phiên, về trang đăng nhập kèm thông báo. */
+export async function idleLogoutAction() {
+  await destroySession();
+  redirect(loginPath("het-phien"));
 }

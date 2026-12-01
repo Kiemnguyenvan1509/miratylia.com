@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { getAdmin } from "@/lib/admin/session";
 import { LoginForm } from "./LoginForm";
+import { LoginReason } from "./LoginReason";
 
 export const metadata: Metadata = { title: "Đăng nhập" };
 
@@ -25,6 +26,9 @@ export default function LoginPage() {
           <h1 className="font-serif text-[24px]">Quản trị website</h1>
           <p className="text-body-sm text-on-surface-variant">Đăng nhập để quản lý sản phẩm và nội dung.</p>
         </div>
+        <Suspense>
+          <LoginReason />
+        </Suspense>
         <LoginForm />
       </div>
     </main>

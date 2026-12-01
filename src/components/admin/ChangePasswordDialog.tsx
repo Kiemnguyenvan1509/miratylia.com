@@ -94,6 +94,7 @@ function Panel({ onClose }: { onClose: () => void }) {
       >
         <fieldset disabled={pending} className="contents">
           <h3 className="text-[16px] font-semibold">Đổi mật khẩu</h3>
+          <p className="admin-hint -mt-2">Đổi xong, mọi thiết bị (kể cả máy này) sẽ được đăng xuất — đăng nhập lại bằng mật khẩu mới.</p>
           <PasswordField name="current" label="Mật khẩu hiện tại" autoComplete="current-password" error={state.fieldErrors?.current} />
           <PasswordField name="next" label="Mật khẩu mới" autoComplete="new-password" error={state.fieldErrors?.next} hint="Ít nhất 10 ký tự." />
           <PasswordField name="confirm" label="Nhập lại mật khẩu mới" autoComplete="new-password" error={state.fieldErrors?.confirm} />
