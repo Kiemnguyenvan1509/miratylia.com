@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +10,13 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      // Ảnh mẫu từ bản thiết kế Stitch (mốc A). Ảnh thật do admin upload, lưu trên ổ đĩa VPS (/uploads/, mốc C2).
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+    ],
   },
 };
 
