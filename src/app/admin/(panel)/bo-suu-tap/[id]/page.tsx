@@ -4,7 +4,8 @@ import { requireAdmin } from "@/lib/admin/session";
 import { getCollectionForEdit } from "@/lib/admin/collections";
 import { listProductOptions } from "@/lib/admin/products";
 import { PageTitle } from "@/components/admin/PageTitle";
-import { CollectionForm, emptyCollection } from "../CollectionForm";
+import { emptyCollection } from "@/lib/admin/collection-schema";
+import { CollectionForm } from "../CollectionForm";
 
 export const metadata: Metadata = { title: "Bộ sưu tập" };
 

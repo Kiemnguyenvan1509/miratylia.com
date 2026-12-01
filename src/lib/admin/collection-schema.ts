@@ -17,3 +17,7 @@ export const collectionInputSchema = z.object({
 });
 
 export type CollectionInput = z.infer<typeof collectionInputSchema>;
+
+export const emptyCollection = (): CollectionInput => ({
+  name: "", slug: "", eyebrow: "", description: "", imageUrl: "", highlights: [], isVisible: true, productIds: [],
+});

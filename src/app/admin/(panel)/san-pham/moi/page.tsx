@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin/session";
 import { categorySlugSchema } from "@/lib/content/schema";
 import { PageTitle } from "@/components/admin/PageTitle";
-import { ProductForm, emptyProduct } from "../ProductForm";
+import { emptyProduct } from "@/lib/admin/product-schema";
+import { ProductForm } from "../ProductForm";
 
 export const metadata: Metadata = { title: "Thêm sản phẩm" };
 

@@ -92,6 +92,19 @@ export const productInputSchema = z
 
 export type ProductInput = z.infer<typeof productInputSchema>;
 
+/** Giá trong form có thể đang trống (null) khi chủ shop đang gõ. */
+export type ProductFormVariant = { name: string; price: number | null; isDefault: boolean };
+export type ProductFormValue = Omit<ProductInput, "variants"> & { variants: ProductFormVariant[] };
+
+/** Form trống cho sản phẩm mới (dùng được cả ở server page lẫn client form). */
+export function emptyProduct(category: (typeof CATEGORY_SLUGS)[number] = "nuoc-hoa"): ProductFormValue {
+  return {
+    category, name: "", slug: "", brand: "", shortDescription: "", description: "", attributes: {},
+    variants: [{ name: "", price: null, isDefault: true }], images: [],
+    isFeatured: false, isVisible: true, hidePrice: false, stockStatus: "in_stock",
+  };
+}
+
 /** Kết quả trả về từ Server Action của admin. */
 export type ActionResult<T = undefined> =
   | { ok: true; data?: T; message?: string }

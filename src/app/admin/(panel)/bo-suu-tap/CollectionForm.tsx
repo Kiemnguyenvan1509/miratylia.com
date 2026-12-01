@@ -10,10 +10,6 @@ import { ImageField } from "@/components/admin/images";
 import { ProductPicker, type ProductOption } from "@/components/admin/ProductPicker";
 import { deleteCollectionAction, saveCollectionAction } from "../actions";
 
-export const emptyCollection = (): CollectionInput => ({
-  name: "", slug: "", eyebrow: "", description: "", imageUrl: "", highlights: [], isVisible: true, productIds: [],
-});
-
 export function CollectionForm({ initial, options }: { initial: CollectionInput; options: ProductOption[] }) {
   const router = useRouter();
   const [deleting, start] = useTransition();

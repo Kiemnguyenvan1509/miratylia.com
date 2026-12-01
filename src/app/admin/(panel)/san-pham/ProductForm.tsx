@@ -5,7 +5,7 @@ import { useTransition } from "react";
 import { ExternalLink, Trash2 } from "lucide-react";
 import { categories, type CategorySlug } from "@/config/site";
 import {
-  ATTRIBUTE_FIELDS, MAX_PRODUCT_IMAGES, VARIANT_HINT, slugify, type ProductInput,
+  ATTRIBUTE_FIELDS, MAX_PRODUCT_IMAGES, VARIANT_HINT, slugify, type ProductFormValue as FormValue,
 } from "@/lib/admin/product-schema";
 import { STOCK_LABELS } from "@/lib/product";
 import {
@@ -14,20 +14,9 @@ import {
 import { ProductImages } from "@/components/admin/images";
 import { saveProductAction, trashProductAction } from "../actions";
 
-/** Giá trong form có thể đang trống (null) khi chủ shop đang gõ. */
-type FormVariant = { name: string; price: number | null; isDefault: boolean };
-type FormValue = Omit<ProductInput, "variants"> & { variants: FormVariant[] };
 
 const CATEGORY_OPTIONS = (Object.keys(categories) as CategorySlug[]).map((s) => ({ value: s, label: categories[s].name }));
 const STOCK_OPTIONS = (Object.keys(STOCK_LABELS) as (keyof typeof STOCK_LABELS)[]).map((s) => ({ value: s, label: STOCK_LABELS[s] }));
-
-export function emptyProduct(category: CategorySlug = "nuoc-hoa"): FormValue {
-  return {
-    category, name: "", slug: "", brand: "", shortDescription: "", description: "", attributes: {},
-    variants: [{ name: "", price: null, isDefault: true }], images: [],
-    isFeatured: false, isVisible: true, hidePrice: false, stockStatus: "in_stock",
-  };
-}
 
 export function ProductForm({ initial, savedSlug }: { initial: FormValue; savedSlug?: string }) {
   const router = useRouter();
