@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -11,7 +12,11 @@ export default async function NotFound() {
   const settings = await getPublicSettings();
   return (
     <SiteSettingsProvider value={settings}>
-      <SiteHeader />
+      {/* Header đọc đường dẫn hiện tại (usePathname) → phải nằm trong Suspense để Next dựng sẵn được
+          trang có đường dẫn động (vd sản phẩm admin vừa thêm). Trang tĩnh vẫn có header ngay trong HTML. */}
+      <Suspense fallback={null}>
+        <SiteHeader />
+      </Suspense>
       <main className="flex flex-1 items-center pt-header">
         <Container className="flex flex-col items-center gap-5 py-24 text-center">
           <span className="text-label-uppercase text-secondary uppercase">404</span>

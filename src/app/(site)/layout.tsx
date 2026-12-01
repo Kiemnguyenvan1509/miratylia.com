@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { FloatingZalo } from "@/components/zalo/FloatingZalo";
@@ -21,7 +22,11 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       >
         Bỏ qua menu, đến nội dung chính
       </a>
-      <SiteHeader />
+      {/* Header đọc đường dẫn hiện tại (usePathname) → phải nằm trong Suspense để Next dựng sẵn được
+          trang có đường dẫn động (vd sản phẩm admin vừa thêm). Trang tĩnh vẫn có header ngay trong HTML. */}
+      <Suspense fallback={null}>
+        <SiteHeader />
+      </Suspense>
       <main id="noi-dung" className="flex-1">
         {children}
       </main>
