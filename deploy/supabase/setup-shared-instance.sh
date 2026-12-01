@@ -102,9 +102,11 @@ done
 
 # ---- Chỉ mở cổng cho 127.0.0.1 ---------------------------------------------------
 bind_port() { # bind_port <biến cổng trong compose> <cổng trên VPS>
-  sed -i -E "s/^(\s*-\s*\"?)\\\$\{$1\}:/\1127.0.0.1:$2:/" docker-compose.yml
+  # Khớp cả dạng ${VAR}: và dạng có giá trị mặc định lồng nhau ${VAR:-${VAR2:-8000}}:
+  sed -i -E "s/^(\s*-\s*\"?)\\\$\{$1([:-][^}]*)?\}\}?:/\1127.0.0.1:$2:/" docker-compose.yml
 }
-bind_port KONG_HTTP_PORT "$KONG_HTTP_PORT"
+bind_port API_GW_HTTP_PORT "$KONG_HTTP_PORT"   # bản mới: Envoy thay Kong
+bind_port KONG_HTTP_PORT "$KONG_HTTP_PORT"     # bản cũ
 bind_port KONG_HTTPS_PORT "$KONG_HTTPS_PORT"
 bind_port POSTGRES_PORT "$POSTGRES_PORT"
 bind_port POOLER_PROXY_PORT_TRANSACTION "$POOLER_TX_PORT"
