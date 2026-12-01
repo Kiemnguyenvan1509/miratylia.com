@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, KeyRound, UserRound, X } from "lucide-react";
 import {
   changePasswordAction, getAccountInfoAction, type AccountInfo, type ChangePasswordState,
@@ -81,7 +81,17 @@ function Panel({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      <form ref={form} action={action} className="flex flex-col gap-4" aria-busy={pending}>
+      <form
+        ref={form}
+        // Gửi thủ công (không dùng form action) để React KHÔNG tự xóa các ô khi có lỗi — chỉ xóa khi đổi thành công.
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          startTransition(() => action(data));
+        }}
+        className="flex flex-col gap-4"
+        aria-busy={pending}
+      >
         <fieldset disabled={pending} className="contents">
           <h3 className="text-[16px] font-semibold">Đổi mật khẩu</h3>
           <PasswordField name="current" label="Mật khẩu hiện tại" autoComplete="current-password" error={state.fieldErrors?.current} />
