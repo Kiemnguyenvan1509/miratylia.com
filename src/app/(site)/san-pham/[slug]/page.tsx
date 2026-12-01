@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Camera, ChevronDown, Gift, MessageCircle, Store } from "lucide-react";
-import { categories, contact, site } from "@/config/site";
-import { productAssurances } from "@/data/mock/categories";
+import { categories, site } from "@/config/site";
+import { getSiteContent } from "@/lib/content";
+import { canShowPrice } from "@/lib/product";
 import { getAllProductSlugs, getProductBySlug, getRelatedProducts, productHref } from "@/lib/catalog";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -46,6 +47,12 @@ export default async function ProductPage({ params }: PageProps<"/san-pham/[slug
   const theme = categories[product.category];
   const related = await getRelatedProducts(product);
   const specs = productSpecs(product);
+  const { settings: contact, assurances: productAssurances } = await getSiteContent();
+  const availability = {
+    in_stock: "https://schema.org/InStock",
+    preorder: "https://schema.org/PreOrder",
+    out_of_stock: "https://schema.org/OutOfStock",
+  }[product.stockStatus ?? "in_stock"];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -55,14 +62,14 @@ export default async function ProductPage({ params }: PageProps<"/san-pham/[slug
     image: product.images.map((i) => new URL(i.url, site.url).toString()),
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
     category: theme.name,
-    ...(contact.showPrices && product.variants.length > 0
+    ...(canShowPrice(product, contact.showPrices) && product.variants.length > 0
       ? {
           offers: product.variants.map((v) => ({
             "@type": "Offer",
             name: v.name,
             price: v.price,
             priceCurrency: "VND",
-            availability: "https://schema.org/InStock",
+            availability,
             url: new URL(productHref(product), site.url).toString(),
           })),
         }

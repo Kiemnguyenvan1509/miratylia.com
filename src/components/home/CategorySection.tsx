@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { categories, type CategorySlug } from "@/config/site";
-import type { CategoryHomeContent } from "@/data/mock/home";
+import type { CategoryHomeContent } from "@/lib/content/schema";
 import type { Product } from "@/types/catalog";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/motion/Reveal";

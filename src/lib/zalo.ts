@@ -1,5 +1,3 @@
-import { contact } from "@/config/site";
-
 /**
  * Ngữ cảnh khi khách bấm nút Zalo:
  * - general: header, nút nổi, footer — mở Zalo, không kèm lời nhắn
@@ -14,7 +12,8 @@ export type ZaloContext =
   | { type: "product"; productName: string; variantName?: string }
   | { type: "search"; query: string };
 
-export function zaloMessage(ctx: ZaloContext): string | null {
+/** `template`: mẫu lời nhắn sản phẩm (cài đặt admin), {product} được thay bằng tên + phiên bản. */
+export function zaloMessage(ctx: ZaloContext, template: string): string | null {
   switch (ctx.type) {
     case "general":
       return null;
@@ -24,18 +23,9 @@ export function zaloMessage(ctx: ZaloContext): string | null {
       return `Xin chào, tôi muốn được tư vấn bộ sưu tập "${ctx.collectionName}".`;
     case "product": {
       const product = ctx.variantName ? `${ctx.productName} – ${ctx.variantName}` : ctx.productName;
-      return contact.zaloMessageTemplate.replace("{product}", product);
+      return template.replace("{product}", product);
     }
     case "search":
       return `Xin chào, tôi đang tìm sản phẩm "${ctx.query}". Nhờ cửa hàng tư vấn giúp.`;
   }
-}
-
-/**
- * Link mở Zalo OA.
- * Lưu ý: link zalo.me không hỗ trợ điền sẵn tin nhắn, nên lời nhắn được sao chép
- * vào clipboard khi bấm (xem ZaloButton) để khách dán vào ô chat.
- */
-export function zaloUrl(): string {
-  return contact.zaloOaUrl;
 }

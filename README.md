@@ -28,6 +28,16 @@ npm run build && npm start   # build cần kết nối được database
 
 Triển khai lên VPS: xem [`deploy/README.md`](deploy/README.md).
 
+## Trang quản trị (CMS)
+
+- Địa chỉ: `/admin` (đăng nhập bằng email + mật khẩu). Tạo tài khoản / đặt lại mật khẩu trên VPS:
+  `npm run admin:create -- <email>` (tự sinh mật khẩu, in ra một lần) hoặc `npm run admin:create -- <email> '<mật khẩu>'`.
+- Quản lý: sản phẩm (ảnh, phiên bản giá, thuộc tính, ẩn/hiện, nổi bật, ẩn giá riêng, trạng thái bán hàng, thùng rác 30 ngày),
+  bộ sưu tập, nội dung trang chủ / trang danh mục / về chúng tôi, liên hệ – Zalo – hotline – chính sách, công tắc giá toàn web.
+- Lưu là website đổi ngay (`updateTag`). Sai mật khẩu 5 lần → khóa 15 phút. Phiên đăng nhập 7 ngày.
+- Ảnh upload: trình duyệt thu nhỏ trước khi gửi → server nén WebP 1600px → lưu `UPLOAD_DIR` (mặc định `../uploads`), phục vụ tại `/uploads/...`.
+- Nội dung trang lưu trong bảng `settings` (key → JSON, kiểm tra bằng `src/lib/content/schema.ts`); thiếu key thì dùng nội dung mẫu (`src/lib/content/defaults.ts`).
+
 Yêu cầu Node.js 20 trở lên (đang dùng 22).
 
 ## Cấu trúc thư mục
@@ -112,6 +122,7 @@ Link `zalo.me` **không hỗ trợ điền sẵn tin nhắn**. Vì vậy với c
 - [x] **A3:** Trang chủ: hero có parallax, 3 section danh mục (1 ảnh lớn + 2 sản phẩm nổi bật + carousel kéo/vuốt), bộ sưu tập nổi bật, giới thiệu, dải tư vấn Zalo, hiệu ứng fade-in
 - [x] **A4:** Trang danh mục `/nuoc-hoa`, `/hoa-tuoi`, `/hoa-sap` (lọc theo giá + sắp xếp, lưu trên URL) và trang chi tiết `/san-pham/[slug]` (ảnh phóng to, chọn phiên bản đổi giá, nút Zalo kèm phiên bản, sản phẩm liên quan, JSON-LD). Dữ liệu mẫu tăng lên 43 sản phẩm
 - [x] **A5:** `/bo-suu-tap` (4 bộ sưu tập do admin chọn sản phẩm), `/ve-chung-toi`, `/lien-he` (Zalo, hotline, cửa hàng, khung bản đồ nhúng, hướng dẫn đặt hàng 4 bước), `/tim-kiem` (tìm không dấu, lọc theo danh mục, không có kết quả thì gợi ý Zalo kèm từ khóa), `sitemap.xml`, `robots.txt`
+- [x] **C1–C4:** Trang quản trị `/admin`: đăng nhập, tổng quan, sản phẩm + thùng rác, bộ sưu tập, trang chủ, trang danh mục, về chúng tôi, liên hệ & cài đặt. Website khách đọc toàn bộ nội dung/cài đặt từ database
 - [x] **A6:** Rà responsive (11 trang × 8 cỡ màn hình 320–1920px), sửa trợ năng theo axe, tối ưu hiệu năng (xem mục "Hiệu năng & trợ năng" bên dưới)
 - [x] **B1–B2:** PostgreSQL tự cài trên VPS (thay Supabase Cloud): bảng ở `db/migrations/001_init.sql`, nạp 43 sản phẩm mẫu, `lib/catalog.ts` đọc từ database. Đã kiểm tra dữ liệu đọc ra khớp 100% dữ liệu mẫu, build 59 trang thành công
 

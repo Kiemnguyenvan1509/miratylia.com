@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Upload ảnh trong trang admin (trình duyệt đã thu nhỏ ảnh trước khi gửi, thường < 3MB).
+    serverActions: { bodySizeLimit: "16mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

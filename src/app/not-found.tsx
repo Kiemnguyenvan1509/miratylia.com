@@ -4,10 +4,13 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { FloatingZalo } from "@/components/zalo/FloatingZalo";
 import { ZaloCopyListener } from "@/components/zalo/ZaloCopyListener";
 import { Container } from "@/components/ui/Container";
+import { SiteSettingsProvider } from "@/components/settings/SiteSettingsProvider";
+import { getPublicSettings } from "@/lib/content";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const settings = await getPublicSettings();
   return (
-    <>
+    <SiteSettingsProvider value={settings}>
       <SiteHeader />
       <main className="flex flex-1 items-center pt-header">
         <Container className="flex flex-col items-center gap-5 py-24 text-center">
@@ -28,6 +31,6 @@ export default function NotFound() {
       <SiteFooter />
       <FloatingZalo />
       <ZaloCopyListener />
-    </>
+    </SiteSettingsProvider>
   );
 }

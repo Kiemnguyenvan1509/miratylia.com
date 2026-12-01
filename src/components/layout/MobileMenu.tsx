@@ -3,8 +3,9 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ChevronRight, MessageCircle, Phone, X } from "lucide-react";
-import { categories, contact, mainNav } from "@/config/site";
+import { categories, mainNav } from "@/config/site";
 import { Logo } from "@/components/ui/Logo";
+import { useSiteSettings } from "@/components/settings/SiteSettingsProvider";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
 import { useNavState } from "./useNavState";
 
@@ -13,6 +14,7 @@ type MobileMenuProps = { open: boolean; onClose: () => void };
 /** Menu hamburger cho mobile/tablet: trượt từ phải, khóa cuộn nền, đóng bằng Esc / nền mờ / chọn mục. */
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
   const { hrefFor, isActive, pathname } = useNavState();
+  const contact = useSiteSettings();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Đóng khi chuyển trang.

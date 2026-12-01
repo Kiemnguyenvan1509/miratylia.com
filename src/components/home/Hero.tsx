@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ChevronDown, MessageCircle } from "lucide-react";
-import { heroContent as hero } from "@/data/mock/home";
+import { getSiteContent } from "@/lib/content";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
 
 /**
@@ -8,7 +8,8 @@ import { ZaloButton } from "@/components/zalo/ZaloButton";
  * nút CTA đến sản phẩm + nút Zalo. Hero nằm dưới header cố định (trang chủ không chừa pt-header).
  * Parallax chạy bằng CSS (`.hero-parallax` trong globals.css) — không cần JavaScript.
  */
-export function Hero() {
+export async function Hero() {
+  const { hero } = (await getSiteContent()).home;
   return (
     <section aria-label="Giới thiệu" className="relative isolate flex min-h-[88svh] w-full items-center overflow-hidden lg:min-h-[92vh]">
       <div className="hero-parallax absolute inset-0 -z-20 scale-[1.06]">

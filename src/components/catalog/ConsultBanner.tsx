@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { MessageCircle, Phone } from "lucide-react";
-import { categories, contact, type CategorySlug } from "@/config/site";
+import { categories, type CategorySlug } from "@/config/site";
+import { getPublicSettings } from "@/lib/content";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/motion/Reveal";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
@@ -14,7 +15,8 @@ type ConsultBannerProps = {
 };
 
 /** Dải tư vấn cuối trang danh mục (bản Stitch: "Tư vấn mùi hương cá nhân hóa"). */
-export function ConsultBanner({ category, title, text, zaloLabel, image }: ConsultBannerProps) {
+export async function ConsultBanner({ category, title, text, zaloLabel, image }: ConsultBannerProps) {
+  const contact = await getPublicSettings();
   const theme = categories[category];
   return (
     <section aria-labelledby={`tu-van-${category}`} className="cv-auto py-16 lg:py-20">

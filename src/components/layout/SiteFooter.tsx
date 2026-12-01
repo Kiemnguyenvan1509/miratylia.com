@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { ArrowUpRight, ChevronDown, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
-import { categories, contact, site, type CategorySlug } from "@/config/site";
+import { categories, site, type CategorySlug } from "@/config/site";
+import { getPublicSettings } from "@/lib/content";
 import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Container";
 import { SocialIcon } from "@/components/icons/SocialIcon";
@@ -18,7 +19,8 @@ async function CopyrightYear() {
  * Footer (BRIEF mục 6 + Đặc Tả): logo & giới thiệu, liên hệ (hotline + Zalo),
  * địa chỉ & bản đồ, chính sách (chỉ hiển thị ở footer, dạng mở/đóng), mạng xã hội, bản quyền.
  */
-export function SiteFooter() {
+export async function SiteFooter() {
+  const contact = await getPublicSettings();
   const socials = contact.socials.filter((s) => s.url);
   const tel = contact.hotline.replace(/\s/g, "");
 

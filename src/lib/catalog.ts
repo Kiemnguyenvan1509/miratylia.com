@@ -27,6 +27,8 @@ const PRODUCTS_SQL = `
     'attributes', p.attributes,
     'isFeatured', p.is_featured,
     'isVisible', p.is_visible,
+    'stockStatus', p.stock_status,
+    'hidePrice', p.hide_price,
     'createdAt', to_char(p.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
     'variants', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -43,7 +45,7 @@ const PRODUCTS_SQL = `
   )) as product
   from products p
   join categories c on c.id = p.category_id
-  where p.is_visible
+  where p.is_visible and p.deleted_at is null
   order by p.sort_order, p.created_at desc, p.id
 `;
 
@@ -58,7 +60,9 @@ const COLLECTIONS_SQL = `
     'highlights', case when cardinality(col.highlights) > 0 then to_jsonb(col.highlights) end,
     'productIds', coalesce((
       select jsonb_agg(cp.product_id order by cp.sort_order, cp.product_id)
-      from collection_products cp where cp.collection_id = col.id
+      from collection_products cp
+      join products p on p.id = cp.product_id and p.is_visible and p.deleted_at is null
+      where cp.collection_id = col.id
     ), '[]'::jsonb)
   )) as collection
   from collections col
@@ -111,6 +115,9 @@ export async function getRelatedProducts(product: Product, limit = 8): Promise<P
   const cross = others.filter((p) => p.category !== product.category && p.isFeatured);
   return [...same, ...cross].slice(0, limit);
 }
+
+/** Có hiện giá sản phẩm này không: công tắc toàn web BẬT và sản phẩm không bị ẩn giá riêng. */
+export { canShowPrice } from "@/lib/product";
 
 // Giữ tương thích cho code server cũ import từ đây.
 export { defaultVariant, productHref } from "@/lib/product";

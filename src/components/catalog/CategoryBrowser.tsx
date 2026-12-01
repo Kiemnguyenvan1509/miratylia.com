@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { MessageCircle, SlidersHorizontal, X } from "lucide-react";
-import { contact } from "@/config/site";
-import type { PriceRange } from "@/data/mock/categories";
+import type { PriceRange } from "@/lib/content/schema";
 import { minPrice } from "@/lib/format";
+import { canShowPrice } from "@/lib/product";
+import { useSiteSettings } from "@/components/settings/SiteSettingsProvider";
 import type { Product } from "@/types/catalog";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
@@ -31,7 +32,7 @@ type CategoryBrowserProps = {
  * - Trạng thái lọc được ghi lên URL (?gia=...&sap-xep=...) để chia sẻ / quay lại không mất.
  */
 export function CategoryBrowser({ categoryName, products, priceRanges }: CategoryBrowserProps) {
-  const pricesOn = contact.showPrices;
+  const pricesOn = useSiteSettings().showPrices;
   const [rangeId, setRangeId] = useState<string | null>(null);
   const [sort, setSort] = useState<SortId>("noi-bat");
 
@@ -59,17 +60,19 @@ export function CategoryBrowser({ categoryName, products, priceRanges }: Categor
   const range = priceRanges.find((r) => r.id === rangeId) ?? null;
 
   const visible = useMemo(() => {
+    /** Sản phẩm bị ẩn giá riêng coi như "Liên hệ" (không lộ giá qua bộ lọc / sắp xếp). */
+    const priceOf = (p: Product) => (canShowPrice(p, pricesOn) ? minPrice(p) : null);
     let list = products;
     if (range) {
       list = list.filter((p) => {
-        const price = minPrice(p);
+        const price = priceOf(p);
         if (price === null) return false;
         return (range.min === undefined || price >= range.min) && (range.max === undefined || price < range.max);
       });
     }
     const byPrice = (dir: 1 | -1) => (a: Product, b: Product) => {
-      const pa = minPrice(a);
-      const pb = minPrice(b);
+      const pa = priceOf(a);
+      const pb = priceOf(b);
       if (pa === null) return 1; // sản phẩm "Liên hệ" luôn ở cuối
       if (pb === null) return -1;
       return (pa - pb) * dir;
@@ -80,7 +83,7 @@ export function CategoryBrowser({ categoryName, products, priceRanges }: Categor
     else if (sort === "moi-nhat") sorted.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     else sorted.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
     return sorted;
-  }, [products, range, sort]);
+  }, [products, range, sort, pricesOn]);
 
   const chipBase =
     "inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-body-sm font-medium transition-all duration-200";

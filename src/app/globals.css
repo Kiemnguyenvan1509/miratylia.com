@@ -313,3 +313,36 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 1000px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Trang quản trị (CMS): thành phần dùng chung. Chữ ≥ 16px trên ô nhập để iPhone không tự phóng to.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .admin-input {
+    @apply min-h-11 w-full rounded-lg border border-charcoal/15 bg-white px-3 py-2 text-[16px] text-charcoal outline-none transition-colors placeholder:text-charcoal/40 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-charcoal/5;
+  }
+  textarea.admin-input {
+    @apply min-h-24 leading-relaxed;
+  }
+  .admin-btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .admin-btn-primary {
+    @apply bg-bronze text-white hover:bg-bronze-deep;
+  }
+  .admin-btn-ghost {
+    @apply border border-charcoal/15 bg-white text-charcoal hover:border-primary hover:text-primary;
+  }
+  .admin-btn-danger {
+    @apply border border-red-200 bg-white text-red-700 hover:bg-red-50;
+  }
+  .admin-card {
+    @apply rounded-2xl bg-white p-4 shadow-soft sm:p-6;
+  }
+  .admin-label {
+    @apply text-[14px] font-semibold text-charcoal;
+  }
+  .admin-hint {
+    @apply text-[13px] text-charcoal/60;
+  }
+}

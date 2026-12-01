@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { categories } from "@/config/site";
-import { defaultVariant, productHref } from "@/lib/product";
+import { defaultVariant, productHref, STOCK_LABELS } from "@/lib/product";
 import type { Product } from "@/types/catalog";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
 import { PriceTag } from "./PriceTag";
@@ -53,6 +53,11 @@ export function ProductCard({ product, aspect = "square", showBadge = true }: Pr
               style={{ background: theme.accentText }}
             >
               {theme.name}
+            </span>
+          )}
+          {product.stockStatus && product.stockStatus !== "in_stock" && (
+            <span className="absolute right-3 bottom-3 rounded-full bg-surface-container-lowest/95 px-2.5 py-1 text-[11px] font-semibold text-on-surface shadow-sm">
+              {STOCK_LABELS[product.stockStatus]}
             </span>
           )}
         </Link>

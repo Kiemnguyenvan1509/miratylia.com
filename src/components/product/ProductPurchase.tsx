@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Info, MessageCircle, Phone } from "lucide-react";
-import { contact } from "@/config/site";
 import { formatPrice } from "@/lib/format";
+import { canShowPrice, STOCK_LABELS } from "@/lib/product";
+import { useSiteSettings } from "@/components/settings/SiteSettingsProvider";
 import type { Product } from "@/types/catalog";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
 
 type ProductPurchaseProps = {
-  product: Pick<Product, "name" | "variants">;
+  product: Pick<Product, "name" | "variants" | "hidePrice" | "stockStatus">;
   /** Nhãn cho nhóm chọn phiên bản, ví dụ "Dung tích" (nước hoa), "Kích cỡ" (hoa) */
   variantLabel: string;
 };
@@ -23,7 +24,10 @@ export function ProductPurchase({ product, variantLabel }: ProductPurchaseProps)
   const initial = variants.find((v) => v.isDefault) ?? variants[0];
   const [selectedId, setSelectedId] = useState(initial?.id);
   const selected = variants.find((v) => v.id === selectedId) ?? initial;
-  const showPrice = contact.showPrices && selected;
+  const contact = useSiteSettings();
+  const pricesOn = canShowPrice(product, contact.showPrices);
+  const showPrice = pricesOn && selected;
+  const stock = product.stockStatus ?? "in_stock";
 
   return (
     <div className="flex flex-col gap-6">
@@ -34,6 +38,16 @@ export function ProductPurchase({ product, variantLabel }: ProductPurchaseProps)
         </p>
         {showPrice && variants.length > 1 && (
           <span className="text-body-sm text-on-surface-variant">Giá cho phiên bản {selected.name}</span>
+        )}
+        {stock !== "in_stock" && (
+          <span
+            className={`mt-2 w-fit rounded-full px-3 py-1 text-body-sm font-semibold ${
+              stock === "out_of_stock" ? "bg-charcoal/8 text-on-surface" : "bg-blush text-bronze-deep"
+            }`}
+          >
+            {STOCK_LABELS[stock]}
+            {stock === "out_of_stock" ? " — nhắn Zalo để được báo khi có hàng" : " — nhắn Zalo để đặt trước"}
+          </span>
         )}
       </div>
 
@@ -63,7 +77,7 @@ export function ProductPurchase({ product, variantLabel }: ProductPurchaseProps)
                     className="sr-only"
                   />
                   <span className={`text-body-md font-semibold ${active ? "text-bronze-deep" : "text-on-surface"}`}>{v.name}</span>
-                  {contact.showPrices && <span className="text-body-sm text-on-surface-variant">{formatPrice(v.price)}</span>}
+                  {pricesOn && <span className="text-body-sm text-on-surface-variant">{formatPrice(v.price)}</span>}
                 </label>
               );
             })}

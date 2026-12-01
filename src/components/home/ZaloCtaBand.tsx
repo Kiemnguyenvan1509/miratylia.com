@@ -1,12 +1,13 @@
 import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
-import { contact } from "@/config/site";
-import { zaloCta as content } from "@/data/mock/home";
+import { getSiteContent } from "@/lib/content";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/motion/Reveal";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
 
 /** Dải kêu gọi tư vấn Zalo cuối trang (bản Stitch, section 7) — tông đồng thương hiệu. */
-export function ZaloCtaBand() {
+export async function ZaloCtaBand() {
+  const { home, settings: contact } = await getSiteContent();
+  const content = home.zaloCta;
   return (
     <section
       aria-labelledby="tu-van-title"

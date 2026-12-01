@@ -12,3 +12,14 @@ export function defaultVariant(product: Pick<Product, "variants">) {
 export function productHref(product: Pick<Product, "slug">) {
   return `/san-pham/${product.slug}`;
 }
+
+/** Hiện giá khi công tắc toàn web BẬT và sản phẩm không bị ẩn giá riêng. */
+export function canShowPrice(product: Pick<Product, "hidePrice">, showPrices: boolean) {
+  return showPrices && !product.hidePrice;
+}
+
+export const STOCK_LABELS = {
+  in_stock: "Đang bán",
+  preorder: "Nhận đặt trước",
+  out_of_stock: "Tạm hết hàng",
+} as const;

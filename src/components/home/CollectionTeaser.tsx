@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { collectionTeaser as content } from "@/data/mock/home";
+import type { HomeContent } from "@/lib/content/schema";
 import type { Product } from "@/types/catalog";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/motion/Reveal";
 import { ProductCard } from "@/components/product/ProductCard";
 
 /** Bộ sưu tập nổi bật (bản Stitch, section 5): sản phẩm do admin chọn từ cả 3 nhóm. */
-export function CollectionTeaser({ products }: { products: Product[] }) {
+export function CollectionTeaser({ products, content }: { products: Product[]; content: HomeContent["collectionTeaser"] }) {
   return (
     <section aria-labelledby="bo-suu-tap-title" className="cv-auto relative bg-surface py-20 lg:py-24">
       <div aria-hidden className="absolute inset-x-0 top-0 h-[3.5px] bg-bronze-light" />

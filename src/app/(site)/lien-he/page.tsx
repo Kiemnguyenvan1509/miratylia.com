@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
-import { contact, site } from "@/config/site";
-import { orderSteps } from "@/data/mock/about";
+import { site } from "@/config/site";
+import { getSiteContent } from "@/lib/content";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Reveal } from "@/components/motion/Reveal";
@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 };
 
 /** Trang Liên hệ (Đặc Tả: Zalo, hotline, địa chỉ, bản đồ). Không có form liên hệ (quyết định giai đoạn 2). */
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { settings: contact, orderSteps } = await getSiteContent();
   const tel = contact.hotline.replace(/\s/g, "");
 
   return (

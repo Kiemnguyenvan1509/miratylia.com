@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, HeartHandshake, Leaf, Sparkles } from "lucide-react";
-import { aboutTeaser as content } from "@/data/mock/home";
+import { getSiteContent } from "@/lib/content";
 import { site } from "@/config/site";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/motion/Reveal";
@@ -9,7 +9,8 @@ import { Reveal } from "@/components/motion/Reveal";
 const icons = { leaf: Leaf, sparkles: Sparkles, heart: HeartHandshake };
 
 /** Giới thiệu ngắn thương hiệu (bản Stitch, section 6) → dẫn sang trang Về chúng tôi. */
-export function AboutTeaser() {
+export async function AboutTeaser() {
+  const content = (await getSiteContent()).home.aboutTeaser;
   return (
     <section aria-labelledby="ve-chung-toi-title" className="cv-auto bg-sand/50 py-20 lg:py-24">
       <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">

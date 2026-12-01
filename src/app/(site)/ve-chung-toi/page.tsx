@@ -2,24 +2,24 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock, Hand, Leaf, MapPin, MessageCircle, Waves } from "lucide-react";
-import { contact, site } from "@/config/site";
-import { aboutContent as about } from "@/data/mock/about";
+import { site } from "@/config/site";
+import { getSiteContent } from "@/lib/content";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Reveal } from "@/components/motion/Reveal";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
 import { ZaloCtaBand } from "@/components/home/ZaloCtaBand";
 
-export const metadata: Metadata = {
-  title: "Về chúng tôi",
-  description: about.hero.text,
-  alternates: { canonical: "/ve-chung-toi" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { about } = await getSiteContent();
+  return { title: "Về chúng tôi", description: about.hero.text, alternates: { canonical: "/ve-chung-toi" } };
+}
 
 const icons = { leaf: Leaf, hand: Hand, waves: Waves, message: MessageCircle };
 
 /** Trang Về chúng tôi (Đặc Tả: câu chuyện, hình ảnh, giá trị thương hiệu). */
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { about, settings: contact } = await getSiteContent();
   return (
     <>
       {/* Hero tràn viền */}

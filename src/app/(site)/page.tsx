@@ -1,5 +1,5 @@
 import { categories, type CategorySlug } from "@/config/site";
-import { categoryHome, collectionTeaser } from "@/data/mock/home";
+import { getSiteContent } from "@/lib/content";
 import { getProductsByIds } from "@/lib/catalog";
 import { Hero } from "@/components/home/Hero";
 import { CategorySection } from "@/components/home/CategorySection";
@@ -12,6 +12,7 @@ import { ZaloCtaBand } from "@/components/home/ZaloCtaBand";
  * → Bộ sưu tập nổi bật → Giới thiệu → Dải tư vấn Zalo.
  */
 export default async function HomePage() {
+  const { categories: categoryHome, collectionTeaser } = (await getSiteContent()).home;
   const slugs = Object.keys(categories) as CategorySlug[];
   const sections = await Promise.all(
     slugs.map(async (slug) => ({
@@ -35,7 +36,7 @@ export default async function HomePage() {
           reverse={s.slug === "hoa-tuoi"}
         />
       ))}
-      <CollectionTeaser products={collection} />
+      <CollectionTeaser products={collection} content={collectionTeaser} />
       <AboutTeaser />
       <ZaloCtaBand />
     </>

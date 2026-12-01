@@ -1,15 +1,15 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { categories, site, type CategorySlug } from "@/config/site";
-import { categoryPages } from "@/data/mock/categories";
+import { getSiteContent } from "@/lib/content";
 import { getProductsByCategory } from "@/lib/catalog";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { CategoryBrowser } from "./CategoryBrowser";
 import { ConsultBanner } from "./ConsultBanner";
 
-export function categoryMetadata(slug: CategorySlug): Metadata {
-  const page = categoryPages[slug];
+export async function categoryMetadata(slug: CategorySlug): Promise<Metadata> {
+  const page = (await getSiteContent()).categoryPages[slug];
   return {
     title: categories[slug].name,
     description: page.intro,
@@ -24,7 +24,7 @@ export function categoryMetadata(slug: CategorySlug): Metadata {
  */
 export async function CategoryPage({ slug }: { slug: CategorySlug }) {
   const theme = categories[slug];
-  const page = categoryPages[slug];
+  const page = (await getSiteContent()).categoryPages[slug];
   const products = await getProductsByCategory(slug);
 
   return (

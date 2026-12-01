@@ -36,6 +36,9 @@ export type ProductImage = {
   sortOrder: number;
 };
 
+/** Trạng thái bán hàng: đang bán / nhận đặt trước / tạm hết hàng (vẫn hiện trang để khách nhắn Zalo). */
+export type StockStatus = "in_stock" | "preorder" | "out_of_stock";
+
 export type Product = {
   id: string;
   category: CategorySlug;
@@ -49,6 +52,10 @@ export type Product = {
   images: ProductImage[];
   isFeatured: boolean;
   isVisible: boolean;
+  /** Mặc định "in_stock" nếu thiếu (dữ liệu mẫu cũ). */
+  stockStatus?: StockStatus;
+  /** Ẩn giá riêng sản phẩm này (hiện "Liên hệ"), bất kể công tắc giá toàn web. */
+  hidePrice?: boolean;
   createdAt: string; // ISO date
 };
 

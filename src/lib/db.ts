@@ -3,7 +3,7 @@
  * Chuỗi kết nối lấy từ biến môi trường DATABASE_URL (xem .env.example).
  */
 import "server-only";
-import { Pool, type QueryResultRow } from "pg";
+import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 declare global {
   // Giữ 1 pool duy nhất khi `next dev` nạp lại module (HMR), tránh mở quá nhiều kết nối.
@@ -32,6 +32,22 @@ function createPool() {
 export function getPool(): Pool {
   globalThis.__miraPgPool ??= createPool();
   return globalThis.__miraPgPool;
+}
+
+/** Chạy nhiều câu SQL trong một transaction: lỗi ở bất kỳ câu nào → hoàn tác toàn bộ. */
+export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await getPool().connect();
+  try {
+    await client.query("begin");
+    const result = await fn(client);
+    await client.query("commit");
+    return result;
+  } catch (err) {
+    await client.query("rollback").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 /** Chạy câu SQL có tham số ($1, $2...). Không bao giờ nối chuỗi giá trị vào SQL. */
