@@ -5,15 +5,15 @@
 
 /**
  * Địa chỉ gốc của website — dùng cho mọi URL tuyệt đối (Open Graph, canonical, sitemap, JSON-LD).
- * Đặt trong .env: SITE_URL=http://157.10.200.113 (chạy thử) → SITE_URL=https://miritalya.com (khi có tên miền + SSL).
+ * Đặt trong .env: SITE_URL=http://157.10.200.113 (chạy thử) → SITE_URL=https://miratylia.com (khi có tên miền + SSL).
  * Đổi xong phải build lại (giá trị được ghi vào các trang dựng sẵn).
  */
-const SITE_URL = (process.env.SITE_URL || "https://miritalya.com").replace(/\/+$/, "");
+const SITE_URL = (process.env.SITE_URL || "https://miratylia.com").replace(/\/+$/, "");
 
 export const site = {
   name: "Mira Tylia",
   shortName: "Mira Tylia",
-  domain: "miritalya.com",
+  domain: "miratylia.com",
   url: SITE_URL,
   /** Đang chạy thử bằng địa chỉ IP / localhost → gắn noindex toàn site (bot xem trước link vẫn đọc được). */
   isPreview: /^https?:\/\/(\d{1,3}(\.\d{1,3}){3}|localhost)(:\d+)?$/i.test(SITE_URL),

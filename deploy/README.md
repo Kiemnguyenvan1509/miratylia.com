@@ -54,7 +54,7 @@ sudo ln -s /etc/nginx/sites-available/miratylia /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 # Khi domain đã trỏ bản ghi A về IP VPS:
-sudo apt install -y certbot python3-certbot-nginx && sudo certbot --nginx -d miritalya.com -d www.miritalya.com
+sudo apt install -y certbot python3-certbot-nginx && sudo certbot --nginx -d miratylia.com -d www.miratylia.com
 ```
 
 ## 5. Backup hằng tuần

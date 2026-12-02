@@ -1,4 +1,4 @@
-# Mira Tylia — miritalya.com
+# Mira Tylia — miratylia.com
 
 Website giới thiệu và tư vấn bán **nước hoa, hoa tươi, hoa sáp**. Khách đặt hàng qua **Zalo OA**, website không có giỏ hàng.
 
@@ -33,7 +33,7 @@ Triển khai lên VPS: xem [`deploy/README.md`](deploy/README.md).
 - Website render phía server → HTML trả về đã có đủ thẻ Open Graph / Twitter / canonical (bot không cần chạy JavaScript).
 - Metadata mọi trang tạo bằng `pageMetadata()` trong `src/lib/seo.ts` (luôn đủ og:type, og:url, og:site_name, og:locale, og:image…).
 - Ảnh chia sẻ sản phẩm: `/og/san-pham/<slug>.jpg?v=<mã>` — JPEG 1200×630 tạo từ ảnh đại diện thật (không cắt, nền kem). Không có ảnh → ảnh thương hiệu `src/app/opengraph-image.png`.
-- **`SITE_URL` trong `.env`** là gốc của mọi URL tuyệt đối. Địa chỉ IP/localhost → tự gắn `noindex` toàn site. Có tên miền: đổi thành `https://miritalya.com` rồi build lại.
+- **`SITE_URL` trong `.env`** là gốc của mọi URL tuyệt đối. Địa chỉ IP/localhost → tự gắn `noindex` toàn site. Có tên miền: đổi thành `https://miratylia.com` rồi build lại.
 
 ## Trang quản trị (CMS)
 
