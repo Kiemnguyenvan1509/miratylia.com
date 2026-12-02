@@ -10,11 +10,13 @@ export function LoginForm() {
     <form action={action} className="flex flex-col gap-4" aria-busy={pending}>
       <fieldset disabled={pending} className="contents">
       <label className="flex flex-col gap-1.5">
-        <span className="text-body-sm font-semibold">Email</span>
+        <span className="text-body-sm font-semibold">Email hoặc tên đăng nhập</span>
         <input
           name="email"
-          type="email"
+          type="text"
           autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
           required
           defaultValue={state.email}
           className="admin-input"
