@@ -23,8 +23,8 @@ export async function Hero() {
         />
       </div>
       {/* Lớp phủ để chữ luôn dễ đọc, ảnh vẫn trong trẻo ở phía phải */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-canvas/85 via-canvas/70 to-canvas/30 md:bg-gradient-to-r md:from-canvas/95 md:via-canvas/70 md:to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-canvas to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-canvas/75 via-canvas/55 to-canvas/20 md:bg-gradient-to-r md:from-canvas/75 md:via-canvas/35 md:to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-24bg-gradient-to-t from-canvas to-transparent" />
 
       <div className="mx-auto w-full max-w-site px-margin-mobile pt-[calc(var(--spacing-header)+2.5rem)] pb-24 lg:px-12 lg:pb-28">
         <div className="flex max-w-2xl animate-[hero-in_1s_cubic-bezier(0.16,1,0.3,1)_both] flex-col items-start gap-6">
@@ -36,7 +36,7 @@ export async function Hero() {
           <h1 className="text-display-hero-mobile text-balance text-on-surface sm:text-[46px] sm:leading-[56px] lg:text-display-hero">
             {hero.titleLine1}
             <br />
-            <span className="text-primary italic">{hero.titleLine2}</span>
+            <span className="mt-2 block text-headline-lg-mobile text-primary italic lg:text-headline-lg">{hero.titleLine2}</span>
           </h1>
 
           <p className="max-w-xl text-body-lg text-on-surface-variant">{hero.description}</p>

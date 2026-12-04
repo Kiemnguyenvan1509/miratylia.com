@@ -28,11 +28,15 @@ export default async function AboutPage() {
   const { about, settings: contact } = await getSiteContent();
   return (
     <>
-      {/* Hero tràn viền */}
-      <section className="relative isolate flex min-h-[72svh] items-end overflow-hidden pt-header">
-        <Image src={about.hero.image} alt={about.hero.imageAlt} fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-20 object-cover" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-charcoal/80 via-charcoal/35 to-charcoal/10" />
-        <Container className="flex flex-col gap-5 pt-10 pb-14 text-white lg:pb-20">
+      {/* Hero: điện thoại/tablet → ảnh khung cố định ở trên, chữ trên nền tối bên dưới (nội dung dài không làm ảnh
+          bị phóng to/cắt cụt); máy tính (lg) → ảnh tràn viền phía sau chữ. */}
+      <section className="relative isolate flex flex-col overflow-hidden bg-charcoal pt-header lg:min-h-[72svh] lg:justify-end lg:bg-transparent">
+        <div className="relative aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:inset-0 lg:-z-20 lg:aspect-auto">
+          <Image src={about.hero.image} alt={about.hero.imageAlt} fill loading="eager" fetchPriority="high" sizes="100vw" className="object-cover" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/20 to-transparent lg:hidden" />
+        </div>
+        <div aria-hidden className="absolute inset-0 -z-10 hidden bg-gradient-to-t from-charcoal/80 via-charcoal/35 to-charcoal/10 lg:block" />
+        <Container className="relative -mt-10 flex flex-col gap-5 pb-14 text-white lg:mt-0 lg:pt-10 lg:pb-20">
           <Breadcrumb
             className="[&_a]:text-white/80 [&_a:hover]:text-white [&_span]:text-white [&_svg]:text-white/60"
             items={[{ label: "Trang chủ", href: "/" }, { label: "Về chúng tôi" }]}
