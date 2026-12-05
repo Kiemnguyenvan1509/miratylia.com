@@ -5,28 +5,34 @@ import { ZaloButton } from "@/components/zalo/ZaloButton";
 
 /**
  * Hero banner (BRIEF khu vực 1): ảnh biển toàn chiều ngang, parallax nhẹ, tiêu đề thương hiệu,
- * nút CTA đến sản phẩm + nút Zalo. Hero nằm dưới header cố định (trang chủ không chừa pt-header).
+ * nút CTA đến sản phẩm + nút Zalo. Máy tính: hero nằm dưới header cố định; điện thoại/tablet: ảnh bắt đầu ngay dưới header (pt-header).
  * Parallax chạy bằng CSS (`.hero-parallax` trong globals.css) — không cần JavaScript.
  */
 export async function Hero() {
   const { hero } = (await getSiteContent()).home;
   return (
-    <section aria-label="Giới thiệu" className="relative isolate flex min-h-[88svh] w-full items-center overflow-hidden lg:min-h-[92vh]">
-      <div className="hero-parallax absolute inset-0 -z-20 scale-[1.06]">
-        <Image
-          src={hero.image}
-          alt={hero.imageAlt}
-          fill
-          preload
-          sizes="100vw"
-          className="animate-[hero-zoom_18s_ease-out_both] object-cover object-[70%_center] lg:object-center"
-        />
+    // Điện thoại/tablet: ảnh ở khung riêng phía trên (dưới header cố định), chữ trên nền sáng bên dưới — nội dung
+    // dài không làm ảnh ngang bị phóng to/cắt cụt. Máy tính (lg): ảnh tràn viền phía sau chữ + parallax.
+    <section aria-label="Giới thiệu" className="relative isolate flex w-full flex-col overflow-hidden bg-canvas pt-header lg:min-h-[92vh] lg:flex-row lg:items-center lg:bg-transparent lg:pt-0">
+      <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-0 lg:-z-20 lg:aspect-auto">
+        <div className="hero-parallax absolute inset-0 lg:scale-[1.06]">
+          <Image
+            src={hero.image}
+            alt={hero.imageAlt}
+            fill
+            preload
+            sizes="100vw"
+            className="animate-[hero-zoom_18s_ease-out_both] object-cover object-[70%_center] lg:object-center"
+          />
+        </div>
+        {/* Điện thoại: mép dưới ảnh mờ dần vào nền */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-canvas to-transparent lg:hidden" />
       </div>
-      {/* Lớp phủ để chữ luôn dễ đọc, ảnh vẫn trong trẻo ở phía phải */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-canvas/75 via-canvas/55 to-canvas/20 md:bg-gradient-to-r md:from-canvas/75 md:via-canvas/35 md:to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-24bg-gradient-to-t from-canvas to-transparent" />
+      {/* Máy tính: lớp phủ để chữ luôn dễ đọc, ảnh vẫn trong trẻo ở phía phải */}
+      <div aria-hidden className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-canvas/75 via-canvas/35 to-transparent lg:block" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 hidden h-24 bg-gradient-to-t from-canvas to-transparent lg:block" />
 
-      <div className="mx-auto w-full max-w-site px-margin-mobile pt-[calc(var(--spacing-header)+2.5rem)] pb-24 lg:px-12 lg:pb-28">
+      <div className="relative mx-auto -mt-6 w-full max-w-site px-margin-mobile pb-16 lg:mt-0 lg:px-12 lg:pt-[calc(var(--spacing-header)+2.5rem)] lg:pb-28">
         <div className="flex max-w-2xl animate-[hero-in_1s_cubic-bezier(0.16,1,0.3,1)_both] flex-col items-start gap-6">
           <span className="inline-flex items-center gap-2.5 rounded-full bg-surface-container-lowest/90 px-4 py-1.5 shadow-sm backdrop-blur-md">
             <span className="size-2 rounded-full bg-primary" aria-hidden />
@@ -68,7 +74,7 @@ export async function Hero() {
       <a
         href="#nuoc-hoa"
         aria-label="Cuộn xuống xem sản phẩm"
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-on-surface-variant transition-colors hover:text-primary md:flex"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-on-surface-variant transition-colors hover:text-primary lg:flex"
       >
         <span className="text-[10px] font-semibold tracking-[0.2em] uppercase">Khám phá</span>
         <ChevronDown className="size-5 animate-bounce" aria-hidden />

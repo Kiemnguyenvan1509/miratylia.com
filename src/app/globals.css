@@ -295,10 +295,13 @@
       animation-range: entry var(--reveal-offset, 0%) entry calc(70% + var(--reveal-offset, 0%));
     }
 
-    .hero-parallax {
-      animation: hero-parallax linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
+    /* Chỉ máy tính (lg): dưới lg ảnh hero nằm trong khung riêng, trôi ảnh sẽ lộ khoảng trống. */
+    @media (min-width: 64rem) {
+      .hero-parallax {
+        animation: hero-parallax linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
     }
   }
 }
