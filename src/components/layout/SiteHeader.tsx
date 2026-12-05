@@ -43,7 +43,8 @@ export function SiteHeader() {
             className={`transition-[height] duration-500 ${scrolled ? "h-11" : "h-12 lg:h-14"}`}
           />
 
-          <nav aria-label="Menu chính" className="hidden items-center gap-7 xl:flex">
+          {/* 8 mục menu: màn 1280–1399px thu nhỏ chữ/khoảng cách để luôn nằm trên 1 dòng (không xuống dòng) */}
+          <nav aria-label="Menu chính" className="hidden items-center gap-4 xl:flex min-[1400px]:gap-7">
             {mainNav.map((item) => {
               const active = isActive(item);
               return (
@@ -51,7 +52,7 @@ export function SiteHeader() {
                   key={item.href}
                   href={hrefFor(item)}
                   aria-current={active ? "page" : undefined}
-                  className={`relative py-1 text-body-sm tracking-wider uppercase transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-primary after:transition-transform after:duration-300 ${
+                  className={`relative py-1 text-[13px] tracking-wide whitespace-nowrap uppercase transition-colors min-[1400px]:text-body-sm min-[1400px]:tracking-wider after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-primary after:transition-transform after:duration-300 ${
                     active
                       ? "font-semibold text-primary after:scale-x-100"
                       : "text-on-surface-variant after:scale-x-0 hover:text-on-surface"
@@ -76,7 +77,8 @@ export function SiteHeader() {
               className="hidden min-h-11 items-center gap-2 rounded-zalo bg-zalo px-4 text-label-button text-white shadow-[0_4px_14px_rgba(0,104,255,0.25)] transition-all hover:bg-zalo-hover hover:shadow-zalo sm:flex"
             >
               <MessageCircle className="size-[18px]" aria-hidden />
-              <span>Tư vấn Zalo</span>
+              {/* Màn 1280–1399px: chỉ hiện biểu tượng để đủ chỗ cho menu (aria-label vẫn đọc "Tư vấn qua Zalo") */}
+              <span className="whitespace-nowrap xl:max-[1399px]:hidden">Tư vấn Zalo</span>
             </ZaloButton>
             <button
               type="button"
