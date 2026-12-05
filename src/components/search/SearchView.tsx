@@ -3,21 +3,45 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MessageCircle, Search, X } from "lucide-react";
 import { categories, type CategorySlug } from "@/config/site";
-import { searchProducts } from "@/lib/search";
+import { normalize, searchProducts } from "@/lib/search";
 import type { Product } from "@/types/catalog";
+import { postCategories } from "@/config/blog";
+import type { PostSummary } from "@/lib/blog";
 import { ProductCard } from "@/components/product/ProductCard";
+import { PostCard } from "@/components/blog/PostCard";
 import { ZaloButton } from "@/components/zalo/ZaloButton";
 
 const SUGGESTIONS = ["Aqua Celestia", "Wood Sage", "Mẫu đơn", "Cẩm tú cầu", "Hộp hoa sáp", "Hoa cưới"];
 
 type Scope = "all" | CategorySlug;
 
+/** Tìm bài Cẩm nang: mọi từ khóa phải có trong tiêu đề / tóm tắt / chuyên mục; khớp tiêu đề xếp trước. */
+function searchPosts(posts: PostSummary[], query: string): PostSummary[] {
+  const terms = normalize(query).split(" ").filter(Boolean);
+  if (terms.length === 0) return [];
+  return posts
+    .map((p) => {
+      const title = normalize(p.title);
+      const rest = normalize(`${p.excerpt} ${postCategories[p.category].name}`);
+      let score = 0;
+      for (const t of terms) {
+        if (title.includes(t)) score += 3;
+        else if (rest.includes(t)) score += 1;
+        else return null;
+      }
+      return { p, score };
+    })
+    .filter((x): x is { p: PostSummary; score: number } => x !== null)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.p);
+}
+
 /**
  * Tìm kiếm sản phẩm phía trình duyệt (dữ liệu nhỏ, ~50 sản phẩm): gõ có dấu hoặc không dấu đều được.
  * Không có kết quả → gợi ý nhắn Zalo kèm từ khóa (bản Stitch "Tìm kiếm — không có kết quả").
  * Từ khóa lưu trên URL (?q=...) để chia sẻ / quay lại.
  */
-export function SearchView({ products }: { products: Product[] }) {
+export function SearchView({ products, posts = [] }: { products: Product[]; posts?: PostSummary[] }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<Scope>("all");
@@ -45,6 +69,8 @@ export function SearchView({ products }: { products: Product[] }) {
   const pool = useMemo(() => (scope === "all" ? products : products.filter((p) => p.category === scope)), [products, scope]);
   const results = useMemo(() => searchProducts(pool, query), [pool, query]);
   const hasQuery = query.trim().length > 0;
+  // Bài viết chỉ tìm khi phạm vi "Tất cả" (bộ lọc còn lại là nhóm sản phẩm).
+  const postResults = useMemo(() => (scope === "all" ? searchPosts(posts, query).slice(0, 6) : []), [posts, query, scope]);
 
   const chip = (active: boolean) =>
     `inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-body-sm font-medium transition-colors ${
@@ -120,9 +146,11 @@ export function SearchView({ products }: { products: Product[] }) {
             ))}
           </ul>
         </div>
-      ) : results.length > 0 ? (
+      ) : results.length > 0 || postResults.length > 0 ? (
+        <div className="flex flex-col gap-12">
+        {results.length > 0 && (
         <div className="flex flex-col gap-5">
-          <h2 className="sr-only">Kết quả tìm kiếm</h2>
+          <h2 className="sr-only">Sản phẩm</h2>
           <p className="text-body-md text-on-surface-variant" aria-live="polite">
             Tìm thấy <strong className="text-on-surface">{results.length}</strong> sản phẩm cho “{query.trim()}”
           </p>
@@ -133,6 +161,20 @@ export function SearchView({ products }: { products: Product[] }) {
               </li>
             ))}
           </ul>
+        </div>
+        )}
+        {postResults.length > 0 && (
+          <div className="flex flex-col gap-5">
+            <h2 className="font-serif text-headline-sm text-on-surface">Bài viết Cẩm nang</h2>
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+              {postResults.map((p) => (
+                <li key={p.id}>
+                  <PostCard post={p} headingLevel="h3" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         </div>
       ) : (
         <div className="flex flex-col items-center gap-4 rounded-2xl bg-surface-container-lowest px-6 py-14 text-center shadow-soft" aria-live="polite">

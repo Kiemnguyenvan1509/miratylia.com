@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  ExternalLink, FolderHeart, Home, LayoutDashboard, LayoutGrid, LogOut, Menu, Package, Settings, Store, Trash2, X,
+  BookOpen, ExternalLink, FolderHeart, Home, LayoutDashboard, LayoutGrid, LogOut, Menu, Package, Settings, Store, Trash2, X,
 } from "lucide-react";
 import { logout } from "@/app/admin/(auth)/dang-nhap/actions";
 import { Logo } from "@/components/ui/Logo";
@@ -15,6 +15,7 @@ const NAV = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true },
   { href: "/admin/san-pham", label: "Sản phẩm", icon: Package },
   { href: "/admin/bo-suu-tap", label: "Bộ sưu tập", icon: FolderHeart },
+  { href: "/admin/cam-nang", label: "Cẩm nang", icon: BookOpen },
   { href: "/admin/trang-chu", label: "Trang chủ", icon: Home },
   { href: "/admin/danh-muc", label: "Trang danh mục", icon: LayoutGrid },
   { href: "/admin/ve-chung-toi", label: "Về chúng tôi", icon: Store },

@@ -43,6 +43,11 @@ export async function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/cam-nang" className="inline-flex min-h-11 items-center text-body-sm text-on-surface-variant hover:text-primary">
+                Cẩm nang
+              </Link>
+            </li>
           </ul>
         </div>
 

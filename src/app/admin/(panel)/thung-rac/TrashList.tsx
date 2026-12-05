@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
-import { categories } from "@/config/site";
-import type { AdminProductRow } from "@/lib/admin/products";
 import { Spinner } from "@/components/admin/loading";
-import { deleteForeverAction, restoreProductAction } from "../actions";
+
+/** Một mục trong thùng rác (sản phẩm hoặc bài viết). */
+export type TrashItem = { id: string; name: string; image: string | null; subtitle: string; deletedAt: string };
+type Result = { ok: boolean; message?: string; error?: string };
 
 function daysLeft(deletedAt: string, days: number) {
   const left = days - Math.floor((Date.now() - new Date(deletedAt).getTime()) / 86_400_000);
@@ -15,7 +16,16 @@ function daysLeft(deletedAt: string, days: number) {
 
 type Busy = { id: string; kind: "restore" | "delete" } | { id: "*"; kind: "purge" };
 
-export function TrashList({ items, days }: { items: AdminProductRow[]; days: number }) {
+export function TrashList({
+  items, days, noun, restore, deleteForever,
+}: {
+  items: TrashItem[];
+  days: number;
+  /** "sản phẩm" / "bài viết" */
+  noun: string;
+  restore: (id: string) => Promise<Result>;
+  deleteForever: (ids: string[]) => Promise<Result>;
+}) {
   const [rows, setRows] = useState(items);
   const [msg, setMsg] = useState<string | null>(null);
   /** Các thao tác đang chờ server — mỗi dòng có trạng thái riêng (B6), dọn sạch có trạng thái riêng (B7). */
@@ -41,7 +51,7 @@ export function TrashList({ items, days }: { items: AdminProductRow[]; days: num
     });
   }
 
-  if (rows.length === 0) return <p className="admin-card text-center text-charcoal/60">{msg ?? "Thùng rác trống."}</p>;
+  if (rows.length === 0) return <p className="admin-card text-center text-charcoal/60">{msg ?? `Không có ${noun} nào trong thùng rác.`}</p>;
 
   return (
     <div className="flex flex-col gap-3">
@@ -59,7 +69,7 @@ export function TrashList({ items, days }: { items: AdminProductRow[]; days: num
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{p.name}</span>
                 <span className="admin-hint">
-                  {categories[p.category].name} · còn {daysLeft(p.deletedAt!, days)} ngày trước khi xóa hẳn
+                  {p.subtitle} · còn {daysLeft(p.deletedAt, days)} ngày trước khi xóa hẳn
                 </span>
               </span>
               <div className="flex gap-2">
@@ -68,7 +78,7 @@ export function TrashList({ items, days }: { items: AdminProductRow[]; days: num
                   className="admin-btn admin-btn-ghost"
                   disabled={rowBusy}
                   aria-busy={restoring}
-                  onClick={() => run({ id: p.id, kind: "restore" }, [p.id], () => restoreProductAction(p.id))}
+                  onClick={() => run({ id: p.id, kind: "restore" }, [p.id], () => restore(p.id))}
                 >
                   {restoring ? <Spinner /> : <RotateCcw className="size-4" />} {restoring ? "Đang khôi phục…" : "Khôi phục"}
                 </button>
@@ -79,7 +89,7 @@ export function TrashList({ items, days }: { items: AdminProductRow[]; days: num
                   aria-busy={deleting}
                   onClick={() => {
                     if (confirm(`Xóa VĨNH VIỄN "${p.name}" và toàn bộ ảnh?\nKhông thể khôi phục.`)) {
-                      run({ id: p.id, kind: "delete" }, [p.id], () => deleteForeverAction([p.id]));
+                      run({ id: p.id, kind: "delete" }, [p.id], () => deleteForever([p.id]));
                     }
                   }}
                 >
@@ -96,13 +106,13 @@ export function TrashList({ items, days }: { items: AdminProductRow[]; days: num
         disabled={busy.length > 0}
         aria-busy={purging}
         onClick={() => {
-          if (confirm(`Xóa VĨNH VIỄN cả ${rows.length} sản phẩm trong thùng rác?\nKhông thể khôi phục.`)) {
+          if (confirm(`Xóa VĨNH VIỄN cả ${rows.length} ${noun} trong thùng rác?\nKhông thể khôi phục.`)) {
             const ids = rows.map((r) => r.id);
-            run({ id: "*", kind: "purge" }, ids, () => deleteForeverAction(ids));
+            run({ id: "*", kind: "purge" }, ids, () => deleteForever(ids));
           }
         }}
       >
-        {purging ? <Spinner /> : <Trash2 className="size-4" />} {purging ? "Đang xóa tất cả…" : "Dọn sạch thùng rác"}
+        {purging ? <Spinner /> : <Trash2 className="size-4" />} {purging ? "Đang xóa tất cả…" : `Xóa hẳn tất cả ${noun}`}
       </button>
     </div>
   );

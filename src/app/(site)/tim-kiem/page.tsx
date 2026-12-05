@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getAllProducts } from "@/lib/catalog";
+import { getPostSummaries } from "@/lib/blog";
 import { pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -13,13 +14,13 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function SearchPage() {
-  const products = await getAllProducts();
+  const [products, posts] = await Promise.all([getAllProducts(), getPostSummaries()]);
   return (
     <>
       <PageHeader eyebrow="Tìm kiếm" title="Bạn đang tìm sản phẩm nào?" crumb="Tìm kiếm" />
       <section className="pb-16 lg:pb-24">
         <Container>
-          <SearchView products={products} />
+          <SearchView products={products} posts={posts} />
         </Container>
       </section>
     </>

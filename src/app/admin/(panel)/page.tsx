@@ -5,6 +5,7 @@ import { EyeOff, Plus, Star, Tag, Trash2 } from "lucide-react";
 import { categories } from "@/config/site";
 import { requireAdmin } from "@/lib/admin/session";
 import { getDashboardStats, purgeOldTrash, TRASH_DAYS } from "@/lib/admin/products";
+import { purgeOldPostTrash } from "@/lib/admin/posts";
 import { getPublicSettings } from "@/lib/content";
 import { formatPrice } from "@/lib/format";
 import { PageTitle } from "@/components/admin/PageTitle";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Tổng quan" };
 
 export default async function DashboardPage() {
   const admin = await requireAdmin();
-  await purgeOldTrash();
+  await Promise.all([purgeOldTrash(), purgeOldPostTrash()]);
   const [s, settings] = await Promise.all([getDashboardStats(), getPublicSettings()]);
 
   const cards = [

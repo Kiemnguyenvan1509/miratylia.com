@@ -68,6 +68,7 @@ export function pageMetadata({
   image = BRAND_OG_IMAGE,
   robots,
   other,
+  article,
 }: {
   /** Tiêu đề trang (layout tự thêm " | Mira Tylia"). */
   title?: string;
@@ -79,6 +80,8 @@ export function pageMetadata({
   image?: OgImage;
   robots?: Metadata["robots"];
   other?: Metadata["other"];
+  /** Trang bài viết → og:type "article" kèm ngày đăng / sửa, chuyên mục. */
+  article?: { publishedTime: string; modifiedTime?: string; section?: string };
 }): Metadata {
   const fullTitle = absoluteTitle ?? `${title} | ${site.name}`;
   const desc = firstDescription(description);
@@ -88,7 +91,7 @@ export function pageMetadata({
     alternates: { canonical: path },
     ...(robots ? { robots } : {}),
     openGraph: {
-      type: "website",
+      ...(article ? { type: "article" as const, ...article } : { type: "website" as const }),
       locale: site.locale,
       siteName: site.name,
       url: path,

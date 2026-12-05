@@ -130,6 +130,7 @@ export const mainNav: NavItem[] = [
   { label: "Hoa tươi", href: "/hoa-tuoi", sectionId: "hoa-tuoi" },
   { label: "Hoa sáp", href: "/hoa-sap", sectionId: "hoa-sap" },
   { label: "Bộ sưu tập", href: "/bo-suu-tap" },
+  { label: "Cẩm nang", href: "/cam-nang" },
   { label: "Về chúng tôi", href: "/ve-chung-toi" },
   { label: "Liên hệ", href: "/lien-he" },
 ];

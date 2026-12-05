@@ -9,10 +9,16 @@
     "lint": "eslint",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed-posts": "tsx scripts/seed-posts.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "admin:create": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
+    "@tiptap/core": "3.33.1",
+    "@tiptap/extension-image": "3.33.1",
+    "@tiptap/pm": "3.33.1",
+    "@tiptap/react": "3.33.1",
+    "@tiptap/starter-kit": "3.33.1",
     "lucide-react": "^1.79.0",
     "next": "16.4.6",
     "pg": "^8.23.1",

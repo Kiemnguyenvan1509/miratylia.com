@@ -349,3 +349,71 @@
     @apply text-[13px] text-charcoal/60;
   }
 }
+
+/*
+ * Nội dung bài viết Cẩm nang (HTML dựng từ trình soạn thảo).
+ * Dùng chung cho trang bài viết và khung soạn thảo trong admin → admin thấy gần đúng như khách.
+ */
+@layer components {
+  .article-content {
+    @apply text-[17px] leading-[1.85] font-normal text-on-surface-variant;
+    overflow-wrap: break-word;
+  }
+  .article-content > * + * {
+    margin-top: 1.15em;
+  }
+  .article-content h2 {
+    @apply mt-[1.8em] font-serif text-[26px] leading-[1.3] text-on-surface lg:text-[30px];
+  }
+  .article-content h3 {
+    @apply mt-[1.5em] font-serif text-[21px] leading-[1.35] text-on-surface lg:text-[23px];
+  }
+  .article-content h2 + *,
+  .article-content h3 + * {
+    margin-top: 0.6em;
+  }
+  .article-content strong {
+    @apply font-semibold text-on-surface;
+  }
+  .article-content a {
+    @apply text-primary underline decoration-bronze-light underline-offset-4 transition-colors hover:text-bronze-deep;
+  }
+  .article-content ul,
+  .article-content ol {
+    @apply flex flex-col gap-2 pl-6;
+  }
+  .article-content ul {
+    list-style: disc;
+  }
+  .article-content ol {
+    list-style: decimal;
+  }
+  .article-content li::marker {
+    color: var(--color-bronze-light);
+  }
+  .article-content li > p {
+    margin: 0;
+  }
+  .article-content blockquote {
+    @apply border-l-2 border-bronze-light pl-5 font-serif text-[20px] leading-relaxed text-bronze-deep italic;
+  }
+  .article-content hr {
+    @apply mx-auto my-10 h-[3px] w-20 rounded-full border-0 bg-bronze-light;
+  }
+  .article-content figure {
+    @apply my-8 flex flex-col gap-2;
+  }
+  .article-content img {
+    @apply h-auto w-full rounded-2xl;
+  }
+  .article-content figcaption {
+    @apply text-center text-[14px] text-secondary italic;
+  }
+  .article-content pre {
+    @apply overflow-x-auto rounded-xl bg-sand p-4 text-[14px];
+  }
+  /* Khung soạn thảo (Tiptap): ảnh là <img> trần, ảnh đang chọn có viền */
+  .article-content.ProseMirror img.ProseMirror-selectednode {
+    outline: 3px solid var(--color-bronze-light);
+  }
+}

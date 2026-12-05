@@ -17,6 +17,10 @@ import { productInputSchema, toFieldErrors, type ActionResult } from "@/lib/admi
 import { collectionInputSchema } from "@/lib/admin/collection-schema";
 import * as products from "@/lib/admin/products";
 import * as collections from "@/lib/admin/collections";
+import * as posts from "@/lib/admin/posts";
+import { postInputSchema } from "@/lib/blog/schema";
+import { BLOG_TAG } from "@/lib/blog";
+import { BLOG_PATH } from "@/config/blog";
 
 /**
  * Sau mọi thay đổi sản phẩm / bộ sưu tập:
@@ -37,7 +41,7 @@ function fail(error: unknown, fallback: string): ActionResult<never> {
 // ---------------------------------------------------------------------------
 // Ảnh
 // ---------------------------------------------------------------------------
-const FOLDERS = new Set(["products", "collections", "content"]);
+const FOLDERS = new Set(["products", "collections", "content", "posts"]);
 
 export async function uploadImageAction(formData: FormData): Promise<ActionResult<{ url: string }>> {
   await requireAdmin();
@@ -156,6 +160,70 @@ export async function reorderCollectionsAction(ids: string[]): Promise<ActionRes
   await collections.reorderCollections(ids.map(String));
   refreshCatalog();
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Cẩm nang (bài viết)
+// ---------------------------------------------------------------------------
+function refreshBlog() {
+  updateTag(BLOG_TAG);
+  revalidatePath(`${BLOG_PATH}/[slug]`, "page");
+}
+
+/** Mồi trang bài viết vừa lưu (giống warmProductPage). */
+async function warmPostPage(slug: string) {
+  const h = await headers();
+  const host = h.get("host");
+  if (!host) return;
+  const url = `${h.get("x-forwarded-proto") === "https" ? "https" : "http"}://${host}${BLOG_PATH}/${slug}`;
+  after(async () => {
+    await new Promise((r) => setTimeout(r, 500));
+    for (let i = 0; i < 2; i++) {
+      await fetch(url, { headers: { "user-agent": "MiraTylia-warmup" } }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  });
+}
+
+export async function savePostAction(
+  input: unknown,
+): Promise<ActionResult<{ id: string; slug: string; publishedAt: string | null }>> {
+  await requireAdmin();
+  const parsed = postInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Vui lòng kiểm tra lại các ô được đánh dấu", fieldErrors: toFieldErrors(parsed.error.issues) };
+  }
+  try {
+    const saved = await posts.savePost(parsed.data);
+    refreshBlog();
+    if (parsed.data.status === "published") await warmPostPage(saved.slug);
+    const message =
+      parsed.data.status === "published" ? "Đã lưu — bài đang hiện trên website" : "Đã lưu nháp (khách chưa thấy bài này)";
+    return { ok: true, data: saved, message };
+  } catch (err) {
+    return fail(err, "Không lưu được bài viết");
+  }
+}
+
+export async function trashPostAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  await posts.movePostToTrash(String(id));
+  refreshBlog();
+  return { ok: true, message: `Đã chuyển vào thùng rác (tự xóa hẳn sau ${products.TRASH_DAYS} ngày)` };
+}
+
+export async function restorePostAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  await posts.restorePost(String(id));
+  refreshBlog();
+  return { ok: true, message: "Đã khôi phục bài viết" };
+}
+
+export async function deletePostsForeverAction(ids: string[]): Promise<ActionResult> {
+  await requireAdmin();
+  const n = await posts.deletePostsForever(ids.map(String));
+  refreshBlog();
+  return { ok: true, message: `Đã xóa vĩnh viễn ${n} bài viết` };
 }
 
 // ---------------------------------------------------------------------------

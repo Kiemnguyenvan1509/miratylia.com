@@ -30,7 +30,7 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export async function uploadFile(file: File, folder: "products" | "collections" | "content") {
+export async function uploadFile(file: File, folder: "products" | "collections" | "content" | "posts") {
   const blob = await shrink(file);
   const fd = new FormData();
   fd.set("file", new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: blob.type || file.type }));
@@ -47,7 +47,7 @@ function Thumb({ src, alt }: { src: string; alt: string }) {
 /** Một ảnh (hero, ảnh bìa...). */
 export function ImageField({
   value, onChange, folder = "content", name, aspect = "aspect-[4/3]",
-}: { value: string; onChange: (url: string) => void; folder?: "collections" | "content"; name?: string; aspect?: string }) {
+}: { value: string; onChange: (url: string) => void; folder?: "collections" | "content" | "posts"; name?: string; aspect?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
