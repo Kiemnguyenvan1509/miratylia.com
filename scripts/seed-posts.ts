@@ -6,7 +6,11 @@
  * - Chỉ THÊM bài có đường dẫn (slug) chưa tồn tại — không sửa, không ghi đè bài admin đã viết/sửa.
  *   Bài đã bị xóa hẳn khỏi thùng rác sẽ được thêm lại nếu chạy lại lệnh.
  * - Ảnh lấy từ /public/mock. Admin đổi ảnh thật, sửa nội dung hoặc xóa trong Admin → Cẩm nang.
+ * - Có bài mới → tự `pm2 reload` website (làm mới cache) rồi mở trước từng bài mới, vì lượt mở ĐẦU TIÊN của một
+ *   đường dẫn chưa có lúc build chỉ nhận trang tạm "Không tìm thấy". Tên app pm2: biến PM2_APP_NAME
+ *   (mặc định "miratylia", xem deploy/ecosystem.config.cjs). Thêm `-- --no-reload` để bỏ qua bước này.
  */
+import { execFileSync } from "node:child_process";
 import pg from "pg";
 import type { RichNode } from "@/lib/blog/render";
 import { loadEnv } from "./env.mjs";
@@ -327,6 +331,7 @@ async function main() {
   await client.connect();
   try {
     let added = 0;
+    const newSlugs: string[] = [];
     for (const s of samples) {
       // Chỉ thêm khi chưa có bài (chưa xóa) dùng slug này → không đụng tới bài admin đã sửa.
       const res = await client.query(
@@ -337,13 +342,44 @@ async function main() {
       );
       if (res.rowCount) {
         added++;
+        newSlugs.push(s.slug);
         console.log(`+ ${s.title}`);
       } else console.log(`= Đã có: ${s.slug}`);
     }
     console.log(`Đã thêm ${added}/${samples.length} bài viết.`);
+    if (added > 0 && !process.argv.includes("--no-reload")) await reloadAndWarm(newSlugs);
   } finally {
     await client.end();
   }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Khởi động lại website (xóa cache bài viết) rồi mở trước các trang bài mới. */
+async function reloadAndWarm(slugs: string[]) {
+  const app = process.env.PM2_APP_NAME || "miratylia";
+  try {
+    execFileSync("pm2", ["reload", app], { stdio: "inherit" });
+  } catch {
+    console.log(`\nKhông chạy được "pm2 reload ${app}". Nếu website đang chạy: khởi động lại website rồi mở từng bài mới 2 lần.`);
+    return;
+  }
+  const base = (process.env.SITE_URL || "https://miratylia.com").replace(/\/+$/, "");
+  // Chờ website chạy lại (tối đa ~30 giây).
+  for (let i = 0; i < 30; i++) {
+    const ok = await fetch(`${base}/cam-nang`).then((r) => r.ok, () => false);
+    if (ok) break;
+    await sleep(1000);
+  }
+  const paths = [...slugs.map((s) => `/cam-nang/${s}`), "/cam-nang/chuyen-muc/nuoc-hoa", "/cam-nang/chuyen-muc/hoa-tuoi",
+    "/cam-nang/chuyen-muc/hoa-sap", "/cam-nang/chuyen-muc/qua-tang", "/sitemap.xml"];
+  for (const path of paths) {
+    for (let i = 0; i < 3; i++) {
+      await fetch(`${base}${path}`, { headers: { "user-agent": "MiraTylia-warmup" } }).catch(() => {});
+      await sleep(500);
+    }
+  }
+  console.log(`Đã làm mới website và mở trước ${slugs.length} bài mới trên ${base}.`);
 }
 
 export { samples };

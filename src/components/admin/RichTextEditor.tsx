@@ -5,18 +5,18 @@
  * (lib/blog/render.ts) nên khung soạn thảo dùng chung class `.article-content` với trang bài viết
  * → admin thấy gần đúng như khách sẽ thấy.
  *
- * Ảnh: chỉ chèn qua nút "Chèn ảnh" (tải lên, nén WebP như ảnh sản phẩm). Ảnh dán kèm khi copy từ Word/web
- * bị bỏ qua — server cũng từ chối ảnh không nằm trên website.
+ * Ảnh: chèn qua nút "Chèn ảnh" (tải lên, nén WebP như ảnh sản phẩm). Bấm vào một ảnh trong bài → thanh "Ảnh đang chọn"
+ * hiện ra để đổi ảnh, sửa chú thích hoặc xóa. Ảnh dán từ trang khác bị đánh dấu cảnh báo (server từ chối lưu ảnh ngoài).
  */
 import { useRef, useState, type ReactNode } from "react";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import {
-  Bold, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Loader2, Minus, Pilcrow, Quote, Redo2,
-  RemoveFormatting, Strikethrough, Underline, Undo2, Unlink,
+  AlertTriangle, Bold, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Loader2, Minus, Pilcrow, Quote,
+  Redo2, RefreshCw, RemoveFormatting, Strikethrough, Trash2, Underline, Undo2, Unlink,
 } from "lucide-react";
-import type { RichNode } from "@/lib/blog/render";
+import { LOCAL_IMAGE_RE, type RichNode } from "@/lib/blog/render";
 import { useFieldError } from "./form";
 import { uploadFile } from "./images";
 
@@ -42,6 +42,57 @@ function ToolButton({
   );
 }
 
+/** Chọn (NodeSelection) ảnh có đường dẫn `src` → thanh "Ảnh đang chọn" hiện ra ngay sau khi chèn/đổi ảnh. */
+function selectImage(editor: Editor, src: string) {
+  let found: number | null = null;
+  editor.state.doc.descendants((node, pos) => {
+    if (found === null && node.type.name === "image" && node.attrs.src === src) found = pos;
+    return found === null;
+  });
+  if (found !== null) editor.chain().focus().setNodeSelection(found).run();
+}
+
+/** Thanh công cụ cho ảnh đang được chọn trong bài: đổi ảnh, sửa chú thích, xóa. */
+function ImageBar({ editor, onReplace, uploading }: { editor: Editor; onReplace: () => void; uploading: boolean }) {
+  const attrs = editor.getAttributes("image") as { src?: string; title?: string | null; alt?: string | null };
+  const caption = attrs.title ?? attrs.alt ?? "";
+  const external = !!attrs.src && !LOCAL_IMAGE_RE.test(attrs.src);
+  return (
+    <div className="flex flex-col gap-2 border-b border-bronze-light/40 bg-blush/40 p-2.5 sm:flex-row sm:items-center">
+      <span className="shrink-0 text-[13px] font-semibold text-bronze-deep">Ảnh đang chọn</span>
+      <input
+        className="admin-input min-h-10 flex-1 !py-1.5"
+        value={caption}
+        // Gõ ở đây không làm mất ảnh đang chọn (không focus lại khung soạn thảo).
+        onChange={(ev) => {
+          const v = ev.target.value;
+          editor.chain().updateAttributes("image", { title: v.trim() ? v : null, alt: v.trim() }).run();
+        }}
+        maxLength={200}
+        placeholder="Chú thích ảnh (hiện dưới ảnh, cũng là mô tả ảnh cho Google)"
+        aria-label="Chú thích ảnh"
+      />
+      <div className="flex gap-2">
+        <button type="button" className="admin-btn admin-btn-ghost min-h-10" onClick={onReplace} disabled={uploading} aria-busy={uploading}>
+          {uploading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} Đổi ảnh
+        </button>
+        <button
+          type="button"
+          className="admin-btn admin-btn-danger min-h-10"
+          onClick={() => editor.chain().focus().deleteSelection().run()}
+        >
+          <Trash2 className="size-4" /> Xóa ảnh
+        </button>
+      </div>
+      {external && (
+        <span className="flex items-center gap-1.5 text-[13px] font-medium text-red-700 sm:basis-full">
+          <AlertTriangle className="size-4 shrink-0" /> Ảnh này dán từ trang khác, website sẽ không lưu — bấm “Đổi ảnh” để tải ảnh lên hoặc “Xóa ảnh”.
+        </span>
+      )}
+    </div>
+  );
+}
+
 const Divider = () => <span className="mx-1 h-6 w-px shrink-0 bg-charcoal/15" aria-hidden />;
 
 function setLink(editor: Editor) {
@@ -61,6 +112,8 @@ export function RichTextEditor({
   value, onChange, name, placeholder = "Bắt đầu viết bài…",
 }: { value: RichNode; onChange: (doc: RichNode) => void; name?: string; placeholder?: string }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  /** Nút chọn file dùng chung: chèn ảnh mới hay thay ảnh đang chọn. */
+  const pickMode = useRef<"insert" | "replace">("insert");
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const fieldError = useFieldError(name);
@@ -88,15 +141,25 @@ export function RichTextEditor({
     onUpdate: ({ editor }) => onChange(editor.getJSON() as RichNode),
   });
 
-  async function insertImage(files: FileList | null) {
+  function pickFile(mode: "insert" | "replace") {
+    pickMode.current = mode;
+    fileInput.current?.click();
+  }
+
+  async function onFile(files: FileList | null) {
     const file = files?.[0];
     if (!file || !editor) return;
     setUploading(true);
     setErr(null);
     try {
       const src = await uploadFile(file, "posts");
-      const caption = window.prompt("Chú thích ảnh (hiện dưới ảnh, có thể để trống):", "") ?? "";
-      editor.chain().focus().setImage({ src, alt: caption.trim(), title: caption.trim() || undefined }).run();
+      if (pickMode.current === "replace" && editor.isActive("image")) {
+        // Giữ nguyên chú thích, chỉ thay ảnh.
+        editor.chain().updateAttributes("image", { src }).run();
+      } else {
+        editor.chain().focus().setImage({ src, alt: "" }).run();
+      }
+      selectImage(editor, src);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Không tải được ảnh");
     } finally {
@@ -112,7 +175,8 @@ export function RichTextEditor({
     <div className="flex flex-col gap-2" data-error={fieldError ? "" : undefined}>
       <div className={`overflow-hidden rounded-xl border bg-white ${fieldError ? "border-red-600" : "border-charcoal/15"}`}>
         {/* Thanh công cụ dính trên đầu khi cuộn bài dài */}
-        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-charcoal/10 bg-[#faf8f5] p-1.5">
+        <div className="sticky top-0 z-10">
+        <div className="flex flex-wrap items-center gap-0.5 border-b border-charcoal/10 bg-[#faf8f5] p-1.5">
           <ToolButton label="Hoàn tác" onClick={() => e?.chain().focus().undo().run()} disabled={!e?.can().undo()}>
             <Undo2 className="size-4" />
           </ToolButton>
@@ -162,12 +226,15 @@ export function RichTextEditor({
           <ToolButton label="Bỏ link" onClick={() => e?.chain().focus().extendMarkRange("link").unsetLink().run()} disabled={!e?.isActive("link")}>
             <Unlink className="size-4" />
           </ToolButton>
-          <ToolButton label="Chèn ảnh" onClick={() => fileInput.current?.click()} disabled={uploading}>
+          <ToolButton label="Chèn ảnh" onClick={() => pickFile("insert")} disabled={uploading}>
             {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
           </ToolButton>
           <ToolButton label="Xóa định dạng" onClick={() => e?.chain().focus().unsetAllMarks().clearNodes().run()}>
             <RemoveFormatting className="size-4" />
           </ToolButton>
+        </div>
+        {/* Thanh "Ảnh đang chọn" dính cùng thanh công cụ */}
+        {e?.isActive("image") && <ImageBar editor={e} onReplace={() => pickFile("replace")} uploading={uploading} />}
         </div>
 
         <div className="relative">
@@ -179,8 +246,12 @@ export function RichTextEditor({
           <EditorContent editor={editor} />
         </div>
       </div>
-      <input ref={fileInput} type="file" accept="image/*" className="sr-only" onChange={(ev) => insertImage(ev.target.files)} />
-      {uploading && <span className="admin-hint">Đang tải ảnh lên…</span>}
+      <input ref={fileInput} type="file" accept="image/*" className="sr-only" onChange={(ev) => onFile(ev.target.files)} />
+      {uploading ? (
+        <span className="admin-hint">Đang tải ảnh lên…</span>
+      ) : (
+        <span className="admin-hint">Bấm vào ảnh trong bài để đổi ảnh, sửa chú thích hoặc xóa ảnh.</span>
+      )}
       {(err || fieldError) && <span className="text-[13px] font-medium text-red-700">{err ?? fieldError}</span>}
     </div>
   );

@@ -413,7 +413,11 @@
     @apply overflow-x-auto rounded-xl bg-sand p-4 text-[14px];
   }
   /* Khung soạn thảo (Tiptap): ảnh là <img> trần, ảnh đang chọn có viền */
+  .article-content.ProseMirror img {
+    cursor: pointer;
+  }
   .article-content.ProseMirror img.ProseMirror-selectednode {
-    outline: 3px solid var(--color-bronze-light);
+    outline: 3px solid var(--color-bronze);
+    outline-offset: 3px;
   }
 }

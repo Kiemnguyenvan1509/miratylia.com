@@ -94,7 +94,7 @@ export function PostForm({ initial }: { initial: FormValue & { id?: string } }) 
         </Section>
 
         <Section title="Ảnh bìa" description="Ảnh ngang (tỉ lệ 16:9 đẹp nhất). Bắt buộc khi đăng bài.">
-          <ImageField value={p.coverUrl} onChange={(v) => set("coverUrl", v)} folder="posts" name="coverUrl" aspect="aspect-[16/9]" />
+          <ImageField value={p.coverUrl} onChange={(v) => set("coverUrl", v)} folder="posts" name="coverUrl" aspect="aspect-[16/9]" removable />
           <Field label="Mô tả ảnh bìa" name="coverAlt" hint="Mô tả ngắn nội dung ảnh (cho Google và người khiếm thị). Để trống thì dùng tiêu đề.">
             <TextInput value={p.coverAlt} onChange={(v) => set("coverAlt", v)} maxLength={200} />
           </Field>
@@ -121,12 +121,14 @@ export function PostForm({ initial }: { initial: FormValue & { id?: string } }) 
               description={p.seoDescription || autoDescription}
             />
             <Field label="Ảnh khi chia sẻ lên Facebook / Zalo" name="ogImageUrl" hint="Để trống thì dùng ảnh bìa.">
-              <ImageField value={p.ogImageUrl} onChange={(v) => set("ogImageUrl", v)} folder="posts" aspect="aspect-[1200/630]" />
-              {p.ogImageUrl && (
-                <button type="button" className="admin-btn admin-btn-ghost w-fit" onClick={() => set("ogImageUrl", "")}>
-                  Bỏ ảnh, dùng ảnh bìa
-                </button>
-              )}
+              <ImageField
+                value={p.ogImageUrl}
+                onChange={(v) => set("ogImageUrl", v)}
+                folder="posts"
+                aspect="aspect-[1200/630]"
+                removable
+                removeLabel="Bỏ ảnh, dùng ảnh bìa"
+              />
             </Field>
             <Field
               label="Đường dẫn (slug)"

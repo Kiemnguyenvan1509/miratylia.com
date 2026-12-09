@@ -6,6 +6,8 @@
  * → Bài dán từ Word/web có chứa mã độc cũng không chèn được script vào trang.
  */
 
+import { site } from "@/config/site";
+
 export type RichNode = {
   type?: string;
   attrs?: Record<string, unknown>;
@@ -31,7 +33,15 @@ export function safeHref(raw: unknown): string | null {
   return null;
 }
 
-const isExternal = (href: string) => /^https?:\/\//i.test(href);
+/** Link sang trang web khác (mở tab mới). Link tuyệt đối về chính website (miratylia.com, www.) là link nội bộ. */
+function isExternal(href: string) {
+  if (!/^https?:\/\//i.test(href)) return false;
+  try {
+    return new URL(href).hostname.replace(/^www\./, "") !== site.domain;
+  } catch {
+    return true;
+  }
+}
 
 function renderMarks(text: string, marks: RichNode["marks"]) {
   let html = escapeHtml(text);

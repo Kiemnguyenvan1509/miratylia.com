@@ -63,9 +63,43 @@ async function uniqueSlug(base: string, excludeId?: string) {
   return slug;
 }
 
+type ImageRow = { coverUrl: string | null; ogImageUrl: string | null; content: RichNode };
+
+/** Mọi ảnh một bài đang dùng: ảnh bìa, ảnh chia sẻ, ảnh trong nội dung. */
+const postImageUrls = (r: ImageRow) =>
+  [r.coverUrl, r.ogImageUrl, ...imageSources(r.content)].filter((u): u is string => !!u);
+
+/**
+ * Xóa file ảnh bài viết trên đĩa nếu không còn bài nào (kể cả bài trong thùng rác) dùng tới.
+ * Chỉ đụng tới ảnh tải lên cho bài viết (/uploads/posts/...) — ảnh mẫu /mock và ảnh của mục khác luôn được giữ.
+ */
+async function deleteUnusedPostImages(candidates: string[]) {
+  const urls = [...new Set(candidates)].filter((u) => u.startsWith("/uploads/posts/"));
+  if (urls.length === 0) return;
+  const stillUsed = new Set(
+    (
+      await query<{ url: string }>(
+        `select distinct u as url from posts, lateral (
+           select cover_url union all select og_image_url
+           union all select jsonb_path_query(content, '$.**.src') #>> '{}'
+         ) s(u) where u = any($1)`,
+        [urls],
+      )
+    ).map((r) => r.url),
+  );
+  await Promise.all(urls.filter((u) => !stillUsed.has(u)).map((u) => deleteUploadedImage(u)));
+}
+
 /** Lưu bài; trả về id, slug và thời điểm đăng (nếu đã đăng). */
 export async function savePost(input: PostInput): Promise<{ id: string; slug: string; publishedAt: string | null }> {
   const slug = await uniqueSlug(input.slug || slugify(input.title), input.id);
+  // Ảnh trước khi sửa → sau khi lưu, ảnh bị đổi/bỏ được dọn khỏi đĩa (giống sản phẩm).
+  const [before] = input.id
+    ? await query<ImageRow>(
+        `select cover_url as "coverUrl", og_image_url as "ogImageUrl", content from posts where id = $1 and deleted_at is null`,
+        [input.id],
+      )
+    : [];
   const values = [
     input.title, slug, input.category, input.excerpt, input.coverUrl || null, input.coverAlt,
     JSON.stringify(input.content), input.status,
@@ -84,6 +118,14 @@ export async function savePost(input: PostInput): Promise<{ id: string; slug: st
        returning id, slug, to_jsonb(published_at) #>> '{}' as "publishedAt"`;
   const [row] = await query<{ id: string; slug: string; publishedAt: string | null }>(sql, input.id ? [...values, input.id] : values);
   if (!row) throw new Error("Bài viết không tồn tại hoặc đã bị xóa");
+
+  if (before) {
+    const now = new Set(postImageUrls({ coverUrl: input.coverUrl || null, ogImageUrl: input.ogImageUrl || null, content: input.content }));
+    // Dọn ảnh là việc phụ: lỗi khi xóa file không được làm hỏng việc lưu bài.
+    await deleteUnusedPostImages(postImageUrls(before).filter((u) => !now.has(u))).catch((err) =>
+      console.error("[posts] Không xóa được ảnh cũ:", err),
+    );
+  }
   return row;
 }
 
@@ -100,25 +142,12 @@ export async function restorePost(id: string) {
 /** Xóa vĩnh viễn (kèm ảnh bìa, ảnh chia sẻ và ảnh trong bài đã upload). */
 export async function deletePostsForever(ids: string[]) {
   if (ids.length === 0) return 0;
-  const rows = await query<{ coverUrl: string | null; ogImageUrl: string | null; content: RichNode }>(
+  const rows = await query<ImageRow>(
     `delete from posts where id = any($1) and deleted_at is not null
      returning cover_url as "coverUrl", og_image_url as "ogImageUrl", content`,
     [ids],
   );
-  const urls = rows.flatMap((r) => [r.coverUrl, r.ogImageUrl, ...imageSources(r.content)]).filter((u): u is string => !!u);
-  // Ảnh còn được bài khác dùng (vd ảnh dùng lại) thì giữ.
-  const stillUsed = new Set(
-    (
-      await query<{ url: string }>(
-        `select distinct u as url from posts, lateral (
-           select cover_url union all select og_image_url
-           union all select jsonb_path_query(content, '$.**.src') #>> '{}'
-         ) s(u) where u = any($1)`,
-        [urls],
-      )
-    ).map((r) => r.url),
-  );
-  await Promise.all([...new Set(urls)].filter((u) => !stillUsed.has(u)).map((u) => deleteUploadedImage(u)));
+  await deleteUnusedPostImages(rows.flatMap(postImageUrls));
   return rows.length;
 }
 

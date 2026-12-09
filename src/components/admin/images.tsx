@@ -44,10 +44,21 @@ function Thumb({ src, alt }: { src: string; alt: string }) {
   return <Image src={src} alt={alt} fill sizes="200px" className="object-cover" />;
 }
 
-/** Một ảnh (hero, ảnh bìa...). */
+/**
+ * Một ảnh (hero, ảnh bìa...).
+ * `removable`: ảnh không bắt buộc → có thêm nút "Xóa ảnh" (gọi onChange("")). Ảnh bắt buộc thì chỉ cho đổi.
+ */
 export function ImageField({
-  value, onChange, folder = "content", name, aspect = "aspect-[4/3]",
-}: { value: string; onChange: (url: string) => void; folder?: "collections" | "content" | "posts"; name?: string; aspect?: string }) {
+  value, onChange, folder = "content", name, aspect = "aspect-[4/3]", removable = false, removeLabel = "Xóa ảnh",
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  folder?: "collections" | "content" | "posts";
+  name?: string;
+  aspect?: string;
+  removable?: boolean;
+  removeLabel?: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -79,9 +90,16 @@ export function ImageField({
         )}
       </div>
       <input ref={input} type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files)} />
-      <button type="button" className="admin-btn admin-btn-ghost w-fit" onClick={() => input.current?.click()} disabled={busy} aria-busy={busy}>
-        {busy ? <Spinner /> : <ImagePlus className="size-4" />} {busy ? "Đang tải ảnh…" : value ? "Đổi ảnh" : "Chọn ảnh"}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="admin-btn admin-btn-ghost w-fit" onClick={() => input.current?.click()} disabled={busy} aria-busy={busy}>
+          {busy ? <Spinner /> : <ImagePlus className="size-4" />} {busy ? "Đang tải ảnh…" : value ? "Đổi ảnh" : "Chọn ảnh"}
+        </button>
+        {removable && value && !busy && (
+          <button type="button" className="admin-btn admin-btn-danger w-fit" onClick={() => onChange("")}>
+            <Trash2 className="size-4" /> {removeLabel}
+          </button>
+        )}
+      </div>
       {(err || fieldError) && <span className="text-[13px] font-medium text-red-700">{err ?? fieldError}</span>}
     </div>
   );

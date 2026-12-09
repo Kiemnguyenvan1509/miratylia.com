@@ -42,7 +42,7 @@ function autoExcerpt(content: RichNode, max = 200) {
   return `${cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : max)}…`;
 }
 
-export function toPost(row: Row): Post {
+function toPost(row: Row): Post {
   const { content, ...rest } = row;
   return {
     ...rest,
@@ -52,18 +52,17 @@ export function toPost(row: Row): Post {
   };
 }
 
-export const POST_SELECT = `
-  select id, title, slug, category, excerpt, cover_url as "coverUrl", cover_alt as "coverAlt", content,
-         to_jsonb(published_at) #>> '{}' as "publishedAt", to_jsonb(updated_at) #>> '{}' as "updatedAt",
-         seo_title as "seoTitle", seo_description as "seoDescription", og_image_url as "ogImageUrl"
-  from posts`;
+const POST_COLUMNS = `
+  id, title, slug, category, excerpt, cover_url as "coverUrl", cover_alt as "coverAlt", content,
+  to_jsonb(published_at) #>> '{}' as "publishedAt", to_jsonb(updated_at) #>> '{}' as "updatedAt",
+  seo_title as "seoTitle", seo_description as "seoDescription", og_image_url as "ogImageUrl"`;
 
 async function loadPublishedPosts(): Promise<Post[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(BLOG_TAG);
   const rows = await query<Row>(
-    `${POST_SELECT} where status = 'published' and deleted_at is null and published_at <= now()
+    `select ${POST_COLUMNS} from posts where status = 'published' and deleted_at is null and published_at <= now()
      order by published_at desc, id`,
   );
   return rows.map(toPost);
@@ -94,4 +93,19 @@ export async function getRelatedPosts(post: Post, limit = 3): Promise<PostSummar
   const same = others.filter((p) => p.category === post.category);
   const rest = others.filter((p) => p.category !== post.category);
   return [...same, ...rest].slice(0, limit).map(summary);
+}
+
+/**
+ * Xem trước một bài (kể cả nháp) cho admin — đọc thẳng database, không qua cache.
+ * Trang gọi hàm này PHẢI kiểm tra đăng nhập admin trước.
+ */
+export async function getPostForPreview(id: string): Promise<{ post: Post; status: "draft" | "published" } | null> {
+  const [row] = await query<Row & { status: "draft" | "published" }>(
+    `select ${POST_COLUMNS}, status from posts where id = $1 and deleted_at is null`,
+    [id],
+  );
+  if (!row) return null;
+  const { status, ...rest } = row;
+  // Bản nháp chưa có ngày đăng → hiển thị ngày hôm nay.
+  return { post: toPost({ ...rest, publishedAt: rest.publishedAt ?? new Date().toISOString() }), status };
 }
