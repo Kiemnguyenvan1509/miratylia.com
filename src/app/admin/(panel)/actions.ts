@@ -189,11 +189,13 @@ export async function savePostAction(
   input: unknown,
 ): Promise<ActionResult<{ id: string; slug: string; publishedAt: string | null }>> {
   await requireAdmin();
-  const parsed = postInputSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: "Vui lòng kiểm tra lại các ô được đánh dấu", fieldErrors: toFieldErrors(parsed.error.issues) };
-  }
+  // Kiểm tra dữ liệu cũng nằm trong try: lỗi bất ngờ khi đọc dữ liệu gửi lên → trả lỗi rõ ràng cho form
+  // (không ném lỗi ra ngoài — trình duyệt chỉ nhận được lỗi chung chung).
   try {
+    const parsed = postInputSchema.safeParse(input);
+    if (!parsed.success) {
+      return { ok: false, error: "Vui lòng kiểm tra lại các ô được đánh dấu", fieldErrors: toFieldErrors(parsed.error.issues) };
+    }
     const saved = await posts.savePost(parsed.data);
     refreshBlog();
     if (parsed.data.status === "published") await warmPostPage(saved.slug);

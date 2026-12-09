@@ -213,6 +213,27 @@ export function makeBinder<T>(value: T, setValue: (fn: (prev: T) => T) => void, 
 // ---------------------------------------------------------------------------
 // Lưu: gọi Server Action, giữ lỗi theo ô, thông báo, cảnh báo khi rời trang chưa lưu
 // ---------------------------------------------------------------------------
+class SessionExpiredError extends Error {}
+
+/**
+ * Lỗi khi GỌI Server Action (không phải lỗi kiểm tra dữ liệu server trả về) → câu báo đúng nguyên nhân.
+ * Bản production Next.js ẩn nội dung lỗi server, chỉ gửi kèm mã `digest` (tra trong log pm2 trên VPS).
+ */
+function describeSaveError(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    return "Mất kết nối mạng — kiểm tra mạng rồi bấm Lưu lại (nội dung vẫn còn trên trang)";
+  }
+  if (/server action|failed-to-find/i.test(message)) {
+    return "Website vừa được cập nhật — sao chép phần vừa sửa, tải lại trang (F5) rồi lưu lại";
+  }
+  if (err instanceof TypeError && /fetch|network|load failed/i.test(message)) {
+    return "Không kết nối được máy chủ (website có thể đang khởi động lại) — đợi vài giây rồi bấm Lưu lại";
+  }
+  const digest = err && typeof err === "object" && "digest" in err ? String((err as { digest: unknown }).digest) : "";
+  return `Máy chủ gặp lỗi khi lưu${digest ? ` (mã lỗi ${digest})` : ""} — tải lại trang rồi thử lại; nếu vẫn lỗi, gửi mã này cho kỹ thuật`;
+}
+
 export function useSaver<T>(initial: T) {
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -233,6 +254,8 @@ export function useSaver<T>(initial: T) {
     setStatus(null);
     try {
       const res = await action(value);
+      // Không có kết quả: server đã chuyển hướng (vd phiên đăng nhập hết hạn → trang đăng nhập).
+      if (!res) throw new SessionExpiredError();
       if (res.ok) {
         setErrors({});
         setSaved(value);
@@ -245,8 +268,13 @@ export function useSaver<T>(initial: T) {
         );
       }
       return res;
-    } catch {
-      const res = { ok: false as const, error: "Mất kết nối hoặc phiên đăng nhập đã hết hạn — tải lại trang rồi thử lại" };
+    } catch (err) {
+      console.error("[admin] Lưu thất bại:", err);
+      const error =
+        err instanceof SessionExpiredError
+          ? "Phiên đăng nhập đã hết hạn — sao chép phần vừa sửa, đăng nhập lại rồi lưu lại"
+          : describeSaveError(err);
+      const res = { ok: false as const, error };
       setStatus({ type: "error", text: res.error });
       return res;
     } finally {

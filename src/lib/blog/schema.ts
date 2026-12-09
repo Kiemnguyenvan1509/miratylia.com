@@ -5,8 +5,43 @@ import { EMPTY_DOC, LOCAL_IMAGE_RE, imageSources, plainText, type RichNode } fro
 const MAX_CONTENT_BYTES = 400_000;
 const imageUrl = z.string().regex(/^\/(uploads|mock)\/[\w./-]+$/, "Ảnh không hợp lệ");
 
+/**
+ * Chuẩn hóa nội dung về JSON thường trước khi kiểm tra. Dữ liệu không đọc được (vd "tham chiếu tạm" của React khi
+ * trình duyệt gửi object không phải JSON thường) → báo lỗi kiểm tra rõ ràng thay vì làm sập Server Action.
+ */
+function toPlainJson(v: unknown): unknown {
+  try {
+    // Tham chiếu tạm bị JSON hóa thành "không có gì" (mất đường dẫn ảnh, cấp tiêu đề, link...) mà không báo lỗi
+    // → kiểm tra TRƯỚC khi chuyển: có ô `attrs` mà không đọc ra được giá trị nào nghĩa là dữ liệu đã bị mất → từ chối.
+    if (hasUnreadableAttrs(v)) return undefined;
+    return JSON.parse(JSON.stringify(v));
+  } catch {
+    return undefined;
+  }
+}
+
+function hasUnreadableAttrs(node: unknown): boolean {
+  if (!node || typeof node !== "object") return false;
+  const n = node as RichNode;
+  // Trình soạn thảo chỉ gửi `attrs` khi có giá trị.
+  const bad = (holder: object) => {
+    if (!Object.prototype.hasOwnProperty.call(holder, "attrs")) return false;
+    const json = JSON.stringify((holder as { attrs: unknown }).attrs);
+    return json === undefined || json === "{}" || json === "null";
+  };
+  if (bad(n)) return true;
+  if (Array.isArray(n.marks) && n.marks.some((m) => m && typeof m === "object" && bad(m))) return true;
+  return Array.isArray(n.content) && n.content.some(hasUnreadableAttrs);
+}
+
 const contentSchema = z
-  .custom<RichNode>((v) => typeof v === "object" && v !== null && (v as RichNode).type === "doc", "Nội dung không hợp lệ")
+  .preprocess(
+    toPlainJson,
+    z.custom<RichNode>(
+      (v) => typeof v === "object" && v !== null && (v as RichNode).type === "doc",
+      "Không đọc được nội dung bài — tải lại trang (F5) rồi thử lại",
+    ),
+  )
   .refine((v) => JSON.stringify(v).length <= MAX_CONTENT_BYTES, "Bài viết quá dài — hãy chia thành nhiều bài")
   .refine(
     (v) => imageSources(v).every((src) => LOCAL_IMAGE_RE.test(src)),

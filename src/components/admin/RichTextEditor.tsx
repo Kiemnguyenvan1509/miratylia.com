@@ -138,7 +138,10 @@ export function RichTextEditor({
         "data-placeholder": placeholder,
       },
     },
-    onUpdate: ({ editor }) => onChange(editor.getJSON() as RichNode),
+    // getJSON() trả về `attrs` là object không có prototype (ProseMirror tạo bằng Object.create(null)).
+    // Gửi nguyên như vậy lên Server Action thì React chỉ gửi "tham chiếu tạm", server đọc attrs.src sẽ lỗi
+    // → chuyển về JSON thường trước khi lưu vào form.
+    onUpdate: ({ editor }) => onChange(JSON.parse(JSON.stringify(editor.getJSON())) as RichNode),
   });
 
   function pickFile(mode: "insert" | "replace") {

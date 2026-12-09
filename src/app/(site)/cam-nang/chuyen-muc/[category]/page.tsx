@@ -20,7 +20,20 @@ export async function generateMetadata({ params }: PageProps<"/cam-nang/chuyen-m
   return pageMetadata({ title: `${BLOG_NAME} ${c.name.toLowerCase()}`, description: c.description, path: postCategoryHref(category) });
 }
 
-export default async function BlogCategoryPage({ params, searchParams }: PageProps<"/cam-nang/chuyen-muc/[category]">) {
+/**
+ * Đọc `params` BÊN TRONG <Suspense> (Next 16 + Cache Components + Partial Prefetching, giống trang sản phẩm/bài viết).
+ * Đọc ở ngoài thì lúc Next dựng sẵn khung trang cho đường dẫn chưa biết (vd /chuyen-muc/abc do bot gõ bừa)
+ * sẽ báo lỗi "uncached or runtime data during prerendering" trong log.
+ */
+export default function BlogCategoryPage(props: PageProps<"/cam-nang/chuyen-muc/[category]">) {
+  return (
+    <Suspense fallback={<div className="min-h-[80svh] pt-header" aria-busy="true" />}>
+      <CategoryContent {...props} />
+    </Suspense>
+  );
+}
+
+async function CategoryContent({ params, searchParams }: PageProps<"/cam-nang/chuyen-muc/[category]">) {
   const { category } = await params;
   if (!isCategory(category)) notFound();
   const c = postCategories[category];
