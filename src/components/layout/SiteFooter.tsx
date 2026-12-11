@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import { ArrowUpRight, ChevronDown, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { categories, site, type CategorySlug } from "@/config/site";
 import { getPublicSettings } from "@/lib/content";
+import { facebookChatUrl } from "@/lib/facebook";
 import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Container";
 import { SocialIcon } from "@/components/icons/SocialIcon";
@@ -21,7 +22,9 @@ async function CopyrightYear() {
  */
 export async function SiteFooter() {
   const contact = await getPublicSettings();
-  const socials = contact.socials.filter((s) => s.url);
+  const facebookUrl = facebookChatUrl(contact.socials);
+  // Facebook đã có nút "Chat Facebook" ở cột Liên hệ → hàng icon chỉ còn các mạng khác.
+  const socials = contact.socials.filter((s) => s.url && !(s.name === "Facebook" && facebookUrl));
   const tel = contact.hotline.replace(/\s/g, "");
 
   return (
@@ -66,6 +69,17 @@ export async function SiteFooter() {
             <MessageCircle className="size-[18px]" aria-hidden />
             Chat Zalo với cửa hàng
           </ZaloButton>
+          {facebookUrl && (
+            <a
+              href={facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-zalo bg-facebook px-5 text-label-button text-white transition-all hover:bg-facebook-hover hover:shadow-facebook"
+            >
+              <SocialIcon name="Facebook" />
+              Chat Facebook với cửa hàng
+            </a>
+          )}
         </div>
 
         {/* 3. Cửa hàng */}
@@ -117,8 +131,12 @@ export async function SiteFooter() {
         </div>
       </Container>
 
-      {/* Mobile: chừa chỗ cho nút Zalo nổi (56px + lề) để không che dòng bản quyền */}
-      <div className="w-full bg-[#f5efeb] pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      {/* Mobile: chừa chỗ cho nút nổi (Zalo 56px, thêm Facebook 56px nếu có + lề) để không che dòng bản quyền */}
+      <div
+        className={`w-full bg-[#f5efeb] pt-5 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
+          facebookUrl ? "pb-[calc(9.5rem+env(safe-area-inset-bottom))]" : "pb-[calc(5.5rem+env(safe-area-inset-bottom))]"
+        }`}
+      >
         <Container>
           <p className="text-center text-body-sm text-on-surface-variant">
             © <CopyrightYear /> {site.name}. Tư vấn và đặt hàng trực tiếp qua Zalo.

@@ -25,6 +25,8 @@
   --color-charcoal: #2b2b2b; /* chữ chính */
   --color-zalo: #0068ff;
   --color-zalo-hover: #0057d6;
+  --color-facebook: #1877f2; /* xanh Facebook/Messenger */
+  --color-facebook-hover: #0f63d6;
 
   /* ---------- Màu theo danh mục ---------- */
   --color-perfume-navy: #0f2a4a;
@@ -164,6 +166,7 @@
   --shadow-soft: 0 12px 32px -8px rgba(43, 43, 43, 0.05), 0 4px 12px -2px rgba(139, 90, 43, 0.04);
   --shadow-lift: 0 20px 40px -12px rgba(43, 43, 43, 0.08);
   --shadow-zalo: 0 8px 20px -4px rgba(0, 104, 255, 0.35);
+  --shadow-facebook: 0 8px 20px -4px rgba(24, 119, 242, 0.35);
   --shadow-header: 0 1px 8px rgba(0, 0, 0, 0.03);
 }
 
