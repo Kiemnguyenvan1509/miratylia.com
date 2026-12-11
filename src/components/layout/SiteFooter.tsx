@@ -70,7 +70,9 @@ export async function SiteFooter() {
             <Clock className="size-[18px] text-primary" aria-hidden />
             {contact.openingHours}
           </div>
-          <ZaloButton className="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-zalo bg-zalo px-5 text-label-button text-white transition-all hover:bg-zalo-hover hover:shadow-zalo">
+          {/* Các nút chat rộng bằng nhau (giãn theo nút rộng nhất) */}
+          <div className="mt-2 flex w-fit flex-col gap-3">
+          <ZaloButton className="inline-flex min-h-11 w-full items-center gap-2 rounded-zalo bg-zalo px-5 text-label-button text-white transition-all hover:bg-zalo-hover hover:shadow-zalo">
             <MessageCircle className="size-[18px]" aria-hidden />
             Chat Zalo với cửa hàng
           </ZaloButton>
@@ -79,7 +81,7 @@ export async function SiteFooter() {
               href={facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-zalo bg-facebook px-5 text-label-button text-white transition-all hover:bg-facebook-hover hover:shadow-facebook"
+              className="inline-flex min-h-11 w-full items-center gap-2 rounded-zalo bg-facebook px-5 text-label-button text-white transition-all hover:bg-facebook-hover hover:shadow-facebook"
             >
               <SocialIcon name="Facebook" />
               Chat Facebook với cửa hàng
@@ -90,12 +92,13 @@ export async function SiteFooter() {
               href={tiktok}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-zalo bg-tiktok px-5 text-label-button text-white transition-all hover:bg-tiktok-hover hover:shadow-tiktok"
+              className="inline-flex min-h-11 w-full items-center gap-2 rounded-zalo bg-tiktok px-5 text-label-button text-white transition-all hover:bg-tiktok-hover hover:shadow-tiktok"
             >
               <SocialIcon name="TikTok" />
               Xem TikTok của cửa hàng
             </a>
           )}
+          </div>
         </div>
 
         {/* 3. Cửa hàng */}
