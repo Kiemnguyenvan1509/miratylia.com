@@ -27,6 +27,8 @@
   --color-zalo-hover: #0057d6;
   --color-facebook: #1877f2; /* xanh Facebook/Messenger */
   --color-facebook-hover: #0f63d6;
+  --color-tiktok: #161616; /* đen TikTok */
+  --color-tiktok-hover: #000000;
 
   /* ---------- Màu theo danh mục ---------- */
   --color-perfume-navy: #0f2a4a;
@@ -167,6 +169,7 @@
   --shadow-lift: 0 20px 40px -12px rgba(43, 43, 43, 0.08);
   --shadow-zalo: 0 8px 20px -4px rgba(0, 104, 255, 0.35);
   --shadow-facebook: 0 8px 20px -4px rgba(24, 119, 242, 0.35);
+  --shadow-tiktok: 0 8px 20px -4px rgba(0, 0, 0, 0.35);
   --shadow-header: 0 1px 8px rgba(0, 0, 0, 0.03);
 }
 

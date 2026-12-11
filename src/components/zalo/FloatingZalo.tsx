@@ -1,21 +1,40 @@
 import { MessageCircle } from "lucide-react";
 import { getPublicSettings } from "@/lib/content";
-import { facebookChatUrl } from "@/lib/facebook";
+import { facebookChatUrl, tiktokUrl } from "@/lib/socials";
 import { SocialIcon } from "@/components/icons/SocialIcon";
 import { ZaloButton } from "./ZaloButton";
 
 /**
- * Nút tư vấn nổi cố định góc phải dưới (Đặc Tả: vị trí số 5): Zalo ở dưới cùng (nút chính, có hiệu ứng sóng),
- * Facebook xếp phía trên nếu admin đã nhập link Fanpage. Điện thoại: chỉ hiện biểu tượng tròn.
+ * Nút tư vấn nổi cố định góc phải dưới (Đặc Tả: vị trí số 5), từ dưới lên: Zalo (nút chính, có hiệu ứng sóng),
+ * Facebook, TikTok — Facebook/TikTok chỉ hiện khi admin đã nhập link. Điện thoại: chỉ hiện biểu tượng tròn.
  */
 export async function FloatingZalo() {
-  const facebookUrl = facebookChatUrl((await getPublicSettings()).socials);
+  const { socials } = await getPublicSettings();
+  const facebookUrl = facebookChatUrl(socials);
+  const tiktok = tiktokUrl(socials);
   return (
     <aside
-      aria-label="Tư vấn nhanh qua Zalo và Facebook"
+      aria-label="Tư vấn nhanh qua Zalo, Facebook và TikTok"
       className="fixed right-4 z-40 flex flex-col items-end gap-3 sm:right-8"
       style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
     >
+      {tiktok && (
+        <a
+          href={tiktok}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Xem TikTok của cửa hàng"
+          className="flex min-h-14 min-w-14 items-center justify-center gap-3 rounded-full bg-tiktok text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-tiktok-hover hover:shadow-[0_16px_40px_rgba(0,0,0,0.45)] sm:py-3.5 sm:pr-5 sm:pl-4"
+        >
+          <SocialIcon name="TikTok" className="size-6 sm:size-[22px]" />
+          <span className="hidden flex-col text-left sm:flex">
+            <span className="text-[10px] leading-none font-semibold tracking-[0.15em] text-white uppercase">
+              TikTok
+            </span>
+            <span className="text-label-button leading-tight">Xem video</span>
+          </span>
+        </a>
+      )}
       {facebookUrl && (
         <a
           href={facebookUrl}

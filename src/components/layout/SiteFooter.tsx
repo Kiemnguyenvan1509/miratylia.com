@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 import { ArrowUpRight, ChevronDown, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { categories, site, type CategorySlug } from "@/config/site";
 import { getPublicSettings } from "@/lib/content";
-import { facebookChatUrl } from "@/lib/facebook";
+import { facebookChatUrl, tiktokUrl } from "@/lib/socials";
 import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Container";
 import { SocialIcon } from "@/components/icons/SocialIcon";
@@ -23,8 +23,13 @@ async function CopyrightYear() {
 export async function SiteFooter() {
   const contact = await getPublicSettings();
   const facebookUrl = facebookChatUrl(contact.socials);
-  // Facebook đã có nút "Chat Facebook" ở cột Liên hệ → hàng icon chỉ còn các mạng khác.
-  const socials = contact.socials.filter((s) => s.url && !(s.name === "Facebook" && facebookUrl));
+  const tiktok = tiktokUrl(contact.socials);
+  // Facebook, TikTok đã có nút riêng ở cột Liên hệ → hàng icon chỉ còn các mạng khác (Instagram).
+  const socials = contact.socials.filter(
+    (s) => s.url && !(s.name === "Facebook" && facebookUrl) && !(s.name === "TikTok" && tiktok),
+  );
+  // Số nút nổi góc phải dưới trên điện thoại (Zalo luôn có) → chừa đủ chỗ cuối footer.
+  const floatingCount = 1 + (facebookUrl ? 1 : 0) + (tiktok ? 1 : 0);
   const tel = contact.hotline.replace(/\s/g, "");
 
   return (
@@ -80,6 +85,17 @@ export async function SiteFooter() {
               Chat Facebook với cửa hàng
             </a>
           )}
+          {tiktok && (
+            <a
+              href={tiktok}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-zalo bg-tiktok px-5 text-label-button text-white transition-all hover:bg-tiktok-hover hover:shadow-tiktok"
+            >
+              <SocialIcon name="TikTok" />
+              Xem TikTok của cửa hàng
+            </a>
+          )}
         </div>
 
         {/* 3. Cửa hàng */}
@@ -131,10 +147,11 @@ export async function SiteFooter() {
         </div>
       </Container>
 
-      {/* Mobile: chừa chỗ cho nút nổi (Zalo 56px, thêm Facebook 56px nếu có + lề) để không che dòng bản quyền */}
+      {/* Mobile: chừa chỗ cho các nút nổi (mỗi nút 56px + khoảng cách 12px + lề) để không che dòng bản quyền */}
       <div
         className={`w-full bg-[#f5efeb] pt-5 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
-          facebookUrl ? "pb-[calc(9.5rem+env(safe-area-inset-bottom))]" : "pb-[calc(5.5rem+env(safe-area-inset-bottom))]"
+          ["", "pb-[calc(5.5rem+env(safe-area-inset-bottom))]", "pb-[calc(9.5rem+env(safe-area-inset-bottom))]",
+            "pb-[calc(13.75rem+env(safe-area-inset-bottom))]"][floatingCount]
         }`}
       >
         <Container>
